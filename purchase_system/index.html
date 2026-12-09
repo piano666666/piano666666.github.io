@@ -1,7 +1,9 @@
-<html lang="zh-CN"><head>
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>首页工作台 · 采购单据全流程管理系统</title>
+<title>采购单据全流程管理系统</title>
 <style>
 /* ================= 0. 设计变量 / 基础 ================= */
 :root{
@@ -115,7 +117,6 @@ a{color:inherit;text-decoration:none}
 .crumb{font-size:12px;color:var(--text-3);display:flex;align-items:center;gap:6px;margin-bottom:8px}
 .crumb .sep{color:#c4ccd8}
 .crumb b{font-weight:400;color:var(--text-2)}
-.crumb b.cur{font-weight:600;color:#303133}
 .page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:10px}
 .page-head h1{font-size:18px;font-weight:600;letter-spacing:.2px}
 .page-desc{margin-top:4px;font-size:12px;color:var(--text-3)}
@@ -141,8 +142,6 @@ a{color:inherit;text-decoration:none}
   color:var(--text);background:#fff;outline:none;transition:border-color .15s,box-shadow .15s}
 .input::placeholder{color:#b8c0cc}
 .input:focus,.select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 2px rgba(22,119,255,.12)}
-.input.err,.select.err{border-color:#d03050;box-shadow:0 0 0 2px rgba(208,48,80,.1)}
-.cell-err{font-size:10px;color:#d03050;line-height:1.3;margin-top:2px}
 textarea.input{height:auto;padding:6px 8px;line-height:1.6;resize:vertical;min-height:60px}
 .select{cursor:pointer;padding-right:3px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:28px;padding:0 11px;
@@ -185,7 +184,8 @@ td.act-col{text-align:right;padding-right:12px}
 .act.muted{color:var(--text-3);cursor:not-allowed;text-decoration:none}
 .amount{font-variant-numeric:tabular-nums;font-weight:500}
 .amount.over{color:#b26a00}
-.pager{display:flex;align-items:center;justify-content:flex-end;gap:6px;padding:9px 14px;font-size:12px;color:var(--text-2);flex-wrap:wrap}
+.pager{display:flex;align-items:center;justify-content:flex-end;gap:6px;padding:9px 14px;
+  font-size:12px;color:var(--text-2);flex-wrap:wrap}
 .pg-total{color:var(--text-3)}
 .pg-btn{min-width:24px;height:24px;padding:0 5px;border:1px solid #dcdfe6;background:#fff;border-radius:3px;
   color:var(--text-2);font-size:12px;cursor:pointer}
@@ -194,103 +194,6 @@ td.act-col{text-align:right;padding-right:12px}
 .pg-btn:disabled{opacity:.4;cursor:not-allowed}
 .page-size,.pg-jump{height:24px;border:1px solid #dcdfe6;border-radius:3px;font-size:12px;color:var(--text-2);
   background:#fff;padding:0 2px}
-/* ================= 13. 全局修订（UAT 清单落地） ================= */
-/* 运行环境隔离：正式环境（html.demo-off）隐藏全部演示标注 / 模拟开关 / 角色切换横幅 */
-html.demo-off .demo-only,html.demo-off .rb-demo,html.demo-off .dev-panel,html.demo-off .role-banner{display:none!important}
-html.demo-off .role-btn{cursor:default}
-html.demo-off .role-btn>svg{display:none}
-/* 风险提示置顶 Banner（审批详情）：未查看时高亮，查看后转灰并留痕 */
-.risk-banner{display:flex;gap:10px;align-items:flex-start;padding:11px 14px;border-radius:4px;margin-bottom:12px;
-  font-size:12px;line-height:1.65;border:1px solid #ffd0d9;background:linear-gradient(180deg,#fff4f5,#fff);color:#a3122f}
-.risk-banner.mid{border-color:#ffe3ad;background:linear-gradient(180deg,#fffaf0,#fff);color:#8a5b00}
-.risk-banner .rsk-ico{width:30px;height:30px;border-radius:50%;background:#fff1f3;color:#c02447;display:grid;place-items:center;flex:none}
-.risk-banner.mid .rsk-ico{background:#fff7e6;color:#b26a00}
-.risk-banner .rsk-t{font-size:13px;font-weight:600;margin-bottom:1px}
-.risk-banner .rsk-x{margin-left:auto;flex:none;display:flex;gap:6px;align-items:center}
-.risk-banner.viewed{border-color:#e2e8f0;background:#fbfcfe;color:#606b7a}
-.risk-banner.viewed .rsk-ico{background:#f0f3f7;color:#909399}
-.ai-card.flash{animation:flash 1.4s ease}
-@keyframes flash{0%,55%{box-shadow:0 0 0 4px #ffd0d9}100%{box-shadow:0 0 0 4px transparent}}
-/* 锁定行：高风险单据禁止勾选，必须逐单审批 */
-.chk:disabled{cursor:not-allowed;opacity:.45}
-.lock-tag{font-size:10px;line-height:15px;padding:0 4px;border-radius:2px;color:#c02447;background:#fff1f3;
-  border:1px solid #ffd0d9;white-space:nowrap;margin-left:4px}
-tbody tr.row-locked td{background:#fffafa}
-/* 批量操作提示条 */
-.batch-bar{display:none;align-items:center;gap:8px;padding:0 10px;height:28px;border-radius:3px;background:#eef6ff;
-  border:1px solid #cfe1ff;color:#1554a8;font-size:12px;white-space:nowrap}
-.batch-bar.show{display:inline-flex}
-.batch-bar b{font-weight:600}
-.batch-bar.warn{background:#fff7e6;border-color:#ffe3ad;color:#8a5b00}
-/* 单号链接 / 次操作图标 */
-.id-link{font-family:ui-monospace,Consolas,Menlo,monospace;padding:0;border:0;background:none}
-.act-ico{border:0;background:none;padding:0 2px;margin-left:7px;color:#909399;cursor:pointer;vertical-align:middle;display:inline-flex}
-.act-ico:first-child{margin-left:0}
-.act-ico:hover{color:#1677ff}
-.more.up .more-menu{top:auto;bottom:20px}
-/* 通用粘性表格：冻结表头 + 首列（勾选 / 单号）+ 尾列（操作），表体超高时在容器内滚动 */
-.table-wrap.sticky{max-height:calc(100vh - 318px);min-height:180px}
-.table-wrap.sticky table{border-collapse:separate;border-spacing:0}
-.table-wrap.sticky thead th{position:sticky;top:0;z-index:5;box-shadow:inset 0 -1px 0 var(--line)}
-.table-wrap.sticky th:first-child,.table-wrap.sticky td:first-child{position:sticky;left:0;z-index:3}
-.table-wrap.sticky th:last-child,.table-wrap.sticky td:last-child{position:sticky;right:0;z-index:3;
-  box-shadow:-10px 0 10px -10px rgba(15,27,45,.14)}
-.table-wrap.sticky thead th:first-child,.table-wrap.sticky thead th:last-child{z-index:7}
-.table-wrap.sticky tbody td{background:#fff}
-.table-wrap.sticky tbody tr:hover td{background:#f6faff}
-.table-wrap.sticky tbody tr.selected td{background:#eef6ff}
-.table-wrap.sticky tbody tr.row-risk td{background:#fffbfb}
-.table-wrap.sticky tbody tr.row-risk:hover td{background:#fff5f5}
-.table-wrap.sticky tbody tr.row-locked td{background:#fffafa}
-.table-wrap.sticky tbody tr.row-locked:hover td{background:#fff5f5}
-.table-wrap.sticky tbody tr.row-unread td{background:#f8fbff}
-.table-wrap.sticky tbody tr.row-unread:hover td{background:#f0f7ff}
-.table-wrap.sticky tbody tr.row-read td{background:#fff}
-/* 金额列统一右对齐 + 等宽数字 */
-td.amount,th.amount{text-align:right;font-variant-numeric:tabular-nums}
-.table-wrap td.ta-r,.recon-row .rnum{font-variant-numeric:tabular-nums}
-/* 空状态：图标 + 引导文案 + 行动按钮 */
-.tbl-empty{padding:44px 16px;text-align:center;color:var(--text-3)}
-.tbl-empty svg{display:block;margin:0 auto 10px;color:#c9d2df}
-.empty-t{font-size:13px;font-weight:500;color:#606b7a}
-.empty-d{font-size:12px;color:#a8b0bd;margin-top:4px;line-height:1.6}
-.empty-a{margin-top:12px}
-.ex-empty{padding:28px 14px;text-align:center;color:#909399;font-size:12px;line-height:1.6}
-.ex-empty svg{display:block;margin:0 auto 8px;color:#cdd5e0}
-.empty-chart{padding:40px 16px;text-align:center;color:var(--text-3)}
-.empty-chart svg{display:block;margin:0 auto 10px;color:#cdd5e0}
-/* 表单失焦即时校验 */
-.cell-err:empty{display:none}
-.field{flex-wrap:wrap}
-.field .cell-err{flex-basis:100%;margin-left:65px;margin-top:2px}
-.auth-field .cell-err{font-size:11px}
-.auth-field input.err{border-color:#d03050;box-shadow:0 0 0 2px rgba(208,48,80,.1)}
-/* 高置信字段允许就地编辑：平时无边框，聚焦后进入编辑态 */
-.input.ai-edit.plain{border-color:transparent;background:transparent;box-shadow:none;padding-left:0}
-.input.ai-edit.plain:hover{border-color:#dcdfe6}
-.input.ai-edit.plain:focus{border-color:var(--blue);background:#fff;box-shadow:0 0 0 2px rgba(22,119,255,.12)}
-/* 加载动画 */
-.spin{animation:spin 1s linear infinite;display:inline-flex}
-@keyframes spin{to{transform:rotate(360deg)}}
-.scan-bar{position:relative;height:6px;background:#eef2f7;border-radius:3px;overflow:hidden}
-.scan-bar i{position:absolute;top:0;bottom:0;width:36%;border-radius:3px;background:linear-gradient(90deg,rgba(22,119,255,0),#1677ff,rgba(22,119,255,0));animation:scan 1.3s ease-in-out infinite}
-@keyframes scan{0%{left:-36%}100%{left:100%}}
-/* 审批详情分栏：宽屏左右两栏，窄屏自动堆叠 */
-.ap-cols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:0 18px;align-items:start}
-.ap-col>.sec-title:first-child{margin-top:0}
-@media (max-width:1100px){.ap-cols{grid-template-columns:1fr}}
-@media (max-width:800px){
-  .modal{width:94vw!important;max-height:90vh}
-  .modal-bd{padding:14px}
-  .drawer{width:100vw;max-width:100vw}
-  .form-grid,.budget-grid,.kpi-grid,.proto-sum{grid-template-columns:1fr 1fr}
-  .recon-row{grid-template-columns:minmax(0,1fr) 70px 110px 100px}
-}
-@media (max-width:560px){
-  .form-grid,.budget-grid,.kpi-grid,.proto-sum{grid-template-columns:1fr}
-  .wb-grid3{grid-template-columns:1fr}
-  .detail-foot{flex-wrap:wrap}
-}
 .pg-jump{width:44px;text-align:center}
 .tag{display:inline-flex;align-items:center;height:20px;padding:0 6px;border-radius:3px;font-size:11px;
   line-height:1;border:1px solid transparent;white-space:nowrap}
@@ -305,7 +208,7 @@ td.amount,th.amount{text-align:right;font-variant-numeric:tabular-nums}
 .risk-tag{display:inline-flex;align-items:center;gap:3px;font-size:11px;padding:1px 5px;border-radius:2px}
 .risk-high{background:#fff1f3;color:#c02447}
 .risk-mid{background:#fff7e6;color:#b26a00}
-.risk-low{background:#e9f8f0;color:#0f8a4b}
+.risk-low{background:#eaf2ff;color:#1677ff}
 .risk-none{color:#a8b0bd}
 .sup-badge{display:inline-block;margin-left:4px;font-size:10px;line-height:14px;padding:0 4px;border-radius:2px;
   background:#fff2e0;color:#b26a00;border:1px solid #ffdca8;vertical-align:1px}
@@ -361,8 +264,6 @@ td.amount,th.amount{text-align:right;font-variant-numeric:tabular-nums}
 .form-item.full{grid-column:1/-1}
 .form-item>label{font-size:12px;color:var(--text-2)}
 .form-item>label .req{color:var(--red);margin-left:2px}
-.form-item>label .opt{color:#a8b0bd;font-size:11px;font-weight:400;margin-left:3px}
-.link{color:#1677ff;cursor:pointer}
 .form-item .input,.form-item .select{width:100%;height:30px}
 .form-item .hint{font-size:11px;color:var(--text-3);line-height:1.5}
 .detail-table .input{height:26px;width:100%;min-width:58px;padding:0 5px;font-size:12px}
@@ -378,7 +279,6 @@ td.amount,th.amount{text-align:right;font-variant-numeric:tabular-nums}
 .file-chip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:#fff;
   border-radius:3px;padding:3px 7px;font-size:11px;color:var(--text-2)}
 .file-chip b{font-weight:400;color:var(--red);cursor:pointer;margin-left:2px}
-.file-chip .fc-name{max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;vertical-align:middle}
 
 /* ================= 8. 预算 / 审批 / 时间线 ================= */
 .budget-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
@@ -480,18 +380,6 @@ td.amount,th.amount{text-align:right;font-variant-numeric:tabular-nums}
 .desc dt{background:#fafbfc;color:var(--text-3);padding:8px 11px;border-bottom:1px solid var(--line-2);border-right:1px solid var(--line-2)}
 .desc dd{margin:0;padding:8px 11px;border-bottom:1px solid var(--line-2);word-break:break-word}
 .desc dt:last-of-type,.desc dd:last-of-type{border-bottom:0}
-.desc .edit-link{font-size:11px;color:var(--blue);cursor:pointer;font-weight:400;margin-left:4px}
-.confirm-total{display:flex;align-items:center;gap:16px;padding:14px 16px;margin-bottom:12px;border:1px solid #d3e4ff;
-  background:linear-gradient(90deg,#f2f8ff,#fbfdff);border-radius:4px}
-.confirm-total .ct-l{font-size:12px;color:#5a6b80}
-.confirm-total .ct-v{font-size:26px;font-weight:700;line-height:1.1;color:#0f4c9e;font-variant-numeric:tabular-nums}
-.confirm-total .ct-s{font-size:11px;color:#7b8797;line-height:1.6;margin-left:auto;text-align:right}
-.flow-preview{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
-.flow-preview .fp-node{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border:1px solid #d6e4f8;
-  background:#f4f9ff;border-radius:14px;font-size:11px;color:#1554a8}
-.flow-preview .fp-node b{width:16px;height:16px;border-radius:50%;background:#1677ff;color:#fff;font-size:10px;
-  display:grid;place-items:center;font-weight:600}
-.flow-preview .fp-arrow{color:#b6c2d6;font-size:11px}
 .sec-title{font-size:13px;font-weight:600;margin:14px 0 8px;display:flex;align-items:center;gap:7px}
 .sec-title::before{content:'';width:3px;height:12px;border-radius:2px;background:var(--blue)}
 .sec-title:first-child{margin-top:0}
@@ -513,14 +401,6 @@ td.amount,th.amount{text-align:right;font-variant-numeric:tabular-nums}
 .dim .row b{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums}
 .bar{height:6px;background:#eef2f7;border-radius:3px;overflow:hidden}
 .bar i{display:block;height:100%;border-radius:3px;background:var(--blue)}
-.bar.g i{background:#18a058}.bar.o i{background:#f0a020}.bar.p i{background:#7b61ff}.bar.r i{background:#d03050}
-.bar-wrap{position:relative}
-.bar-wrap .bar{overflow:visible}
-.bar-mark{position:absolute;top:-4px;bottom:-4px;width:2px;background:#d03050;border-radius:1px;z-index:1}
-.bar-mark::after{content:'100%';position:absolute;top:-15px;right:-14px;font-size:10px;color:#d03050;white-space:nowrap}
-.dev-panel{position:fixed;right:18px;bottom:76px;z-index:30;background:#fff;border:1px dashed #d9dee7;border-radius:5px;
-  padding:8px 10px;box-shadow:0 4px 16px rgba(15,27,45,.08);font-size:11px;color:#909399;max-width:210px}
-.dev-panel .dp-hd{font-weight:600;color:#b0b7c3;margin-bottom:4px;display:flex;align-items:center;gap:5px}
 .bar.g i{background:#18a058}.bar.o i{background:#f0a020}.bar.p i{background:#7b61ff}
 .kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .kpi{border:1px solid var(--line);border-radius:4px;padding:11px 13px;background:#fff}
@@ -530,198 +410,8 @@ td.amount,th.amount{text-align:right;font-variant-numeric:tabular-nums}
 .rule-list{font-size:12px;color:var(--text-2);line-height:1.9;padding-left:16px;margin:4px 0 0}
 .rule-list li::marker{color:var(--blue)}
 .empty-chart{padding:34px;text-align:center;color:var(--text-3)}
-/* ================= 11. 工作台待办 / 异常 / 演示标注 ================= */
-.role-banner{background:#fbfcfe;border-color:#e8edf3;color:#909399;flex-wrap:wrap}
-.global-alert{display:flex;gap:9px;align-items:flex-start;background:#fff8e8;border:1px solid #ffe1b0;color:#8a5a10;
-  border-radius:4px;padding:8px 12px;margin-bottom:10px;font-size:12px;line-height:1.7}
-.global-alert .ga-ico{width:16px;height:16px;border-radius:50%;background:#f0a020;color:#fff;display:grid;place-items:center;font-size:11px;font-weight:700;flex:none;margin-top:1px}
-body.auth-mode .global-alert{display:none}
-.status-chip.alert{border-color:#f3b7c3;background:#fff7f9}
-.status-chip.active{border-color:#bcd6ff;background:#f6faff}
-.status-chip .dot-red{display:inline-block;width:5px;height:5px;border-radius:50%;background:#d03050;margin-left:3px;vertical-align:3px}
-.quick-hero a{padding:14px 12px;border:1px solid #d6e6ff;background:linear-gradient(180deg,#f7fbff,#fff);min-height:64px}
-.quick-hero a:hover{border-color:#1677ff;box-shadow:0 4px 14px rgba(22,119,255,.12)}
-.quick-hero .qi{width:30px;height:30px;background:#e8f2ff;font-size:14px}
-.quick-hero a>span:last-child{font-size:13px;font-weight:500}
-.role-banner .rb-tag{background:#eef2f7;color:#6b7789;border:1px solid #e2e8f0;border-radius:2px;padding:1px 5px;font-size:10px;font-weight:500}
-.role-banner .rb-desc{color:#a8b0bd;font-size:11px}
-.role-banner .rb-demo{color:#c02447;background:#fff6f8;border:1px dashed #f3b7c3;border-radius:2px;padding:1px 6px;font-size:10px}
-.todo-grid{display:grid;gap:10px;margin-bottom:10px}
-.todo{background:#fff;border:1px solid var(--line);border-radius:4px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start;cursor:pointer;transition:.15s}
-.todo:hover{border-color:#b9d6ff;box-shadow:0 2px 8px rgba(22,119,255,.08)}
-.todo .ti{width:32px;height:32px;border-radius:4px;background:#eef4ff;color:#1677ff;display:grid;place-items:center;flex:none}
-.todo .tv{font-size:22px;font-weight:600;line-height:1.15;font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:6px}
-.todo .tv small{font-size:11px;font-weight:400;color:#909399;margin-left:1px}
-.todo .tl{font-size:12px;color:#606b7a}
-.todo .ts{font-size:11px;color:#909399;margin-top:3px;line-height:1.4}
-.todo .mini-badge{font-size:10px;font-weight:500;color:#1554a8;background:#eef5ff;border:1px solid #cfe1ff;border-radius:8px;padding:0 5px;line-height:15px}
-.todo.zero{opacity:.72}
-.status-chips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:12px 14px}
-.status-chip{border:1px solid var(--line);border-radius:3px;padding:8px 4px;cursor:pointer;text-align:center;background:#fcfdff}
-.status-chip:hover{border-color:var(--blue);background:#f6faff}
-.status-chip .n{font-size:19px;font-weight:600;line-height:1.2;font-variant-numeric:tabular-nums}
-.status-chip .l{font-size:11px;color:#909399;margin-top:2px}
-.ex-list{padding:4px 14px 10px}
-.ex-item{display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed #eef2f7;font-size:12px;cursor:pointer}
-.ex-item:last-child{border-bottom:0}
-.ex-item:hover .ex-title{color:var(--blue)}
-.ex-item .ex-title{line-height:1.45}
-.ex-item .ex-sub{font-size:11px;color:#a8b0bd;margin-top:2px}
-.ex-empty{padding:26px 14px;text-align:center;color:#909399;font-size:12px}
-.urgent-tag{font-size:10px;color:#b26a00;background:#fff7e6;border:1px solid #ffe0b0;border-radius:2px;padding:0 4px;margin-right:4px}
-/* ================= 12. 登录 / 手机号 / AI 识别 / 查账 / 消息详情 / 原型索引 ================= */
-body.auth-mode .topbar,body.auth-mode .sidebar,body.auth-mode .crumb,
-body.auth-mode .page-head,body.auth-mode .role-banner{display:none!important}
-body.auth-mode .main{margin-left:0!important;padding:0!important;min-height:100vh;background:#eef3fa}
-.auth-wrap{min-height:100vh;display:grid;place-items:center;padding:36px 20px;
-  background:radial-gradient(900px 420px at 18% 8%,#e3efff 0,#eef3fa 55%,#f6f8fb 100%)}
-.auth-panel{width:100%;max-width:960px;display:grid;grid-template-columns:1.02fr .98fr;background:#fff;
-  border:1px solid #e4ebf5;border-radius:8px;overflow:hidden;box-shadow:0 18px 54px rgba(15,27,45,.14)}
-.auth-brand{background:linear-gradient(150deg,#0f1b2d 0,#132b49 58%,#123f70 100%);color:#fff;padding:42px 40px 32px;display:flex;flex-direction:column;min-height:510px;position:relative;overflow:hidden}
-.auth-brand:after{content:"";position:absolute;width:300px;height:300px;border-radius:50%;border:1px solid rgba(255,255,255,.08);right:-110px;bottom:-110px}
-.auth-brand:before{content:"";position:absolute;width:190px;height:190px;border-radius:50%;border:1px solid rgba(255,255,255,.06);right:-40px;bottom:-40px}
-.auth-logo{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:600;letter-spacing:.3px}
-.auth-logo i{width:30px;height:30px;border-radius:6px;background:linear-gradient(135deg,#3d8bff,#1677ff);display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:700}
-.auth-brand h2{font-size:26px;line-height:1.35;margin-top:46px;font-weight:600;letter-spacing:.5px}
-.auth-brand p{font-size:12px;color:#9fb3cc;margin-top:10px;line-height:1.8}
-.auth-points{margin-top:32px;display:flex;flex-direction:column;gap:17px;font-size:12px;color:#c7d5e6;line-height:1.6}
-.auth-points span{display:flex;gap:9px;align-items:flex-start}
-.auth-points b{width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.07);color:rgba(255,255,255,.5);display:grid;place-items:center;font-size:10px;font-weight:500;flex:none;margin-top:1px}
-.auth-brand .ver{margin-top:auto;font-size:10px;color:#6f87a3;position:relative;z-index:1}
-.auth-card{padding:40px 42px 30px;display:flex;flex-direction:column}
-.auth-card h3{font-size:19px;font-weight:600}
-.auth-card .sub{font-size:12px;color:#909399;margin-top:5px;margin-bottom:20px}
-.auth-field{margin-bottom:14px}
-.auth-field>label{display:block;font-size:12px;color:#606b7a;margin-bottom:6px}
-.auth-field input{width:100%;height:38px;border:1px solid #d9e1ec;border-radius:4px;padding:0 10px;font-size:13px;color:#303133;background:#fff;outline:none}
-.auth-field input:focus{border-color:#1677ff;box-shadow:0 0 0 2px rgba(22,119,255,.1)}
-.auth-cap-wrap{max-height:0;overflow:hidden;opacity:0;margin-bottom:0;transition:max-height .22s ease,opacity .2s ease,margin-bottom .2s ease}
-.auth-cap-wrap.show{max-height:86px;opacity:1;margin-bottom:14px}
-.auth-input{display:flex;gap:8px}
-.auth-code-btn{height:38px;white-space:nowrap;border:1px solid #bcd6ff;background:#f2f7ff;color:#1677ff;border-radius:4px;padding:0 12px;font-size:12px;cursor:pointer;min-width:100px}
-.auth-code-btn:disabled{color:#9aa7b8;background:#f5f7fa;border-color:#e2e8f0;cursor:not-allowed}
-.auth-captcha{display:flex;gap:8px;align-items:center}
-.auth-captcha .cap{height:38px;width:92px;border:1px solid #d9e1ec;border-radius:4px;display:grid;place-items:center;font-size:16px;letter-spacing:4px;font-weight:600;color:#41546d;background:repeating-linear-gradient(45deg,#f5f8fc,#f5f8fc 6px,#eef3fa 6px,#eef3fa 12px);user-select:none;cursor:pointer}
-.auth-err{min-height:34px;font-size:12px;color:#d03050;margin:2px 0 6px;line-height:1.5}
-.auth-submit{width:100%;height:40px;border:0;border-radius:4px;background:#1677ff;color:#fff;font-size:14px;font-weight:500;cursor:pointer}
-.auth-submit:hover{background:#0f66e8}
-.auth-links{display:flex;justify-content:space-between;gap:10px;margin-top:12px;font-size:11px;color:#909399}
-.auth-links span{cursor:pointer}
-.auth-links span:hover{color:#1677ff}
-.auth-link-btn{color:#1677ff!important;font-weight:500}
-.privacy{font-size:10px;color:#a8b0bd;margin-top:8px;line-height:1.7}
-.auth-help{text-align:center;font-size:11px;color:#909399;margin-top:8px}
-.auth-help span{cursor:pointer}
-.auth-help span:hover{color:#1677ff}
-.privacy a{color:#7d8ca1;text-decoration:underline;cursor:pointer;margin:0 1px}
-.privacy a:hover{color:#1677ff}
-.auth-demo{margin-top:auto;padding-top:16px;font-size:10px;color:#b3bcc8;border-top:1px dashed #eef2f7;line-height:1.8}
-.auth-risk{background:#fff8f0;border:1px solid #ffe0b8;color:#9a6212;border-radius:4px;padding:8px 10px;font-size:11px;line-height:1.7;margin-bottom:12px}
-/* 单列表单 / 手机号只读展示 */
-.form-single{display:flex;flex-direction:column;gap:14px}
-.readonly-phone{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#f5f7fa;border:1px solid #e8edf3;border-radius:4px;padding:8px 11px;font-size:13px;color:#4b5b70}
-.readonly-phone .tag{flex:none}
-/* 向导吸底操作栏 */
-.wizard-foot{position:sticky;bottom:0;z-index:12;display:flex;justify-content:flex-end;align-items:center;gap:8px;
-  padding:11px 14px;margin:0 -1px;background:rgba(255,255,255,.96);border:1px solid var(--line);
-  border-top-color:#dfe6f0;border-radius:0 0 4px 4px;box-shadow:0 -6px 18px rgba(15,27,45,.06);backdrop-filter:blur(4px)}
-.wizard-foot .wf-tip{margin-right:auto;font-size:11px;color:#a8b0bd}
-/* 表格操作收纳 */
-.more{position:relative;display:inline-block}
-.more>summary{list-style:none;cursor:pointer;color:#1677ff;font-size:12px;display:inline-block;padding:0 2px}
-.more>summary::-webkit-details-marker{display:none}
-.more[open]>summary{color:#0f66e8}
-.more-menu{position:absolute;right:0;top:22px;z-index:30;min-width:104px;background:#fff;border:1px solid #e2e8f0;
-  border-radius:4px;box-shadow:0 8px 24px rgba(15,27,45,.14);padding:4px}
-.more-menu .act{display:block;width:100%;text-align:left;padding:6px 8px;border-radius:3px;font-size:12px}
-.more-menu .act:hover{background:#f4f8ff}
-.copy-ico{border:0;background:none;padding:0 2px;margin-left:5px;color:#b0bac7;cursor:pointer;vertical-align:-1px}
-.copy-ico:hover{color:#1677ff}
-/* 消息中心已读/未读 */
-.row-unread td{background:#f8fbff}
-.row-read td{color:#8c99a8}
-.row-read td .mono,.row-read td .act{color:#8c99a8}
-.msg-list-hd{display:flex;align-items:center;gap:4px;padding:9px 10px;border-bottom:1px solid #eef2f7;flex-wrap:wrap}
-.msg-tabs{display:flex;gap:2px;flex-wrap:wrap}
-.msg-tab{font-size:11px;padding:3px 8px;border-radius:3px;color:#6b7789;cursor:pointer}
-.msg-tab.on{background:#eef5ff;color:#1677ff;font-weight:500}
-.msg-list-hd .lnk{margin-left:auto;font-size:11px;color:#1677ff;cursor:pointer}
-.unread-tag{font-size:9px;color:#1554a8;background:#eef5ff;border:1px solid #cfe1ff;border-radius:2px;padding:0 3px;margin-left:4px;vertical-align:1px}
-.hl{color:#0f66e8;font-weight:600}
-.msg-pref-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid #f0f3f7}
-.msg-pref-row:last-child{border-bottom:0}
-.msg-pref-row .pl{font-size:13px;color:#303133}
-.msg-pref-row .ps{font-size:11px;color:#909399;margin-top:3px;line-height:1.5}
-/* 附件预览 */
-.file-chip .file-eye{border:0;background:none;padding:0;color:#909399;cursor:pointer;display:inline-flex}
-.file-chip .file-eye:hover{color:#1677ff}
-/* AI 文件进度与识别态 */
-.ai-file .bar{height:3px;background:#eef2f7;border-radius:2px;overflow:hidden;margin-top:5px;max-width:260px}
-.ai-file .bar i{display:block;height:100%;background:#1677ff;transition:width .2s}
-.ai-demo-link{color:#1677ff;cursor:pointer;font-size:11px;margin-left:3px}
-.ai-scan{border:1px solid #d6e6ff;background:#f6faff;border-radius:6px;padding:28px;text-align:center;color:#3b6ea8}
-.ai-scan .ai-progress{max-width:360px;margin:12px auto 0}
-.ai-fail{display:flex;gap:8px;justify-content:center;margin-top:10px}
-.ai-drop{border:1.5px dashed #c9d7ea;border-radius:6px;background:#fafcff;padding:28px 20px;text-align:center;color:#8a99ac;cursor:pointer;transition:.15s}
-.ai-drop:hover,.ai-drop.drag{border-color:#1677ff;background:#f5faff}
-.ai-drop-t{font-size:14px;color:#303133;font-weight:500;margin-top:8px}
-.ai-drop-s{font-size:11px;color:#909399;margin:5px 0 12px}
-.ai-file{display:flex;align-items:center;gap:9px;padding:9px 12px;border:1px solid #e8edf3;border-radius:3px;background:#fff;margin-top:8px;font-size:12px}
-.ai-file .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ai-file .sz{font-size:11px;color:#909399}
-.ai-progress{height:6px;background:#eef2f7;border-radius:3px;overflow:hidden;margin-top:8px}
-.ai-progress i{display:block;height:100%;background:#1677ff;transition:width .2s}
-.ai-conf{display:inline-block;font-size:10px;padding:1px 5px;border-radius:2px;font-variant-numeric:tabular-nums}
-.ai-conf.high{color:#0f7a42;background:#eaf8f0;border:1px solid #bfe8d0}
-.ai-conf.mid{color:#9a6212;background:#fff7e8;border:1px solid #ffe0b0}
-.ai-conf.low{color:#c02447;background:#fff1f3;border:1px solid #ffd0d9}
-.ask-bar{display:flex;gap:8px}
-.ask-bar input{flex:1;height:42px;border:1px solid #d9e1ec;border-radius:4px;padding:0 13px;font-size:13px;outline:none}
-.ask-bar input:focus{border-color:#1677ff;box-shadow:0 0 0 2px rgba(22,119,255,.1)}
-.ask-bar button{height:42px;min-width:86px}
-.ask-chips{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 4px}
-.ask-chip{font-size:11px;color:#4b5b70;background:#f6f8fb;border:1px solid #e8edf3;border-radius:12px;padding:3px 10px;cursor:pointer}
-.ask-chip:hover{color:#1677ff;border-color:#bcd6ff;background:#f2f7ff}
-.ask-result{margin-top:14px}
-.ask-result-row{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid #eef2f7;border-radius:3px;margin-bottom:7px;background:#fcfdff;font-size:12px}
-.ask-result-row .id{font-family:ui-monospace,Consolas,monospace;color:#3b4a5e;width:132px}
-.ask-result-row .rs{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#606b7a}
-.msg-layout{display:grid;grid-template-columns:320px minmax(0,1fr);gap:10px;align-items:start}
-.msg-list{padding:0;overflow:hidden}
-.msg-list .mi{padding:10px 13px;border-bottom:1px solid #f0f3f7;cursor:pointer;border-left:3px solid transparent}
-.msg-list .mi:last-child{border-bottom:0}
-.msg-list .mi:hover{background:#f8fbff}
-.msg-list .mi.on{background:#f0f7ff;border-left-color:#1677ff}
-.msg-list .mi .t{font-size:12px;font-weight:500;display:flex;align-items:center;gap:4px}
-.msg-list .mi .s{font-size:11px;color:#a8b0bd;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.msg-detail{padding:18px 20px}
-.msg-detail h3{font-size:15px;font-weight:600;line-height:1.5}
-.msg-detail .meta{font-size:11px;color:#a8b0bd;margin-top:5px;padding-bottom:12px;border-bottom:1px solid #f0f3f7}
-.msg-body{font-size:13px;line-height:1.95;color:#4b5b70;white-space:pre-wrap;padding:14px 0 16px}
-.proto-sum{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:10px}
-.proto-stat{border:1px solid var(--line);border-radius:4px;background:#fff;padding:11px 13px}
-.proto-stat .k{font-size:11px;color:#909399}
-.proto-stat .v{font-size:21px;font-weight:600;margin-top:4px;font-variant-numeric:tabular-nums}
-.prio{display:inline-block;font-size:10px;border-radius:2px;padding:1px 5px;border:1px solid}
-.prio.p0{color:#0f66e8;background:#eef5ff;border-color:#cfe2ff}
-.prio.p1{color:#9a6212;background:#fff7e8;border-color:#ffe0b0}
-.prio.p2{color:#6b7789;background:#f4f6fa;border-color:#e2e8f0}
-.impl{font-size:11px;color:#909399}
-.proto-table td{font-size:12px}
-.state-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.state-item{border:1px solid #eef2f7;border-radius:3px;padding:9px 11px;font-size:12px;display:flex;align-items:center;gap:8px;background:#fcfdff}
-.state-item .sn{font-size:10px;color:#909399;font-family:ui-monospace,Consolas,monospace;width:18px}
-.state-item .st{flex:1}
-@media (max-width:860px){
-  .auth-panel{grid-template-columns:1fr}.auth-brand{display:none}
-  .msg-layout{grid-template-columns:1fr}
-  .state-list{grid-template-columns:1fr}
-  .proto-sum{grid-template-columns:repeat(2,1fr)}
-}
 @media (max-width:1360px){
   .metrics{grid-template-columns:repeat(2,1fr)}
-  .todo-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
-  .role-banner .rb-demo{display:none}
   .wb-grid{grid-template-columns:1fr}
   .wb-grid3{grid-template-columns:1fr 1fr}
 }
@@ -742,39 +432,21 @@ body.auth-mode .main{margin-left:0!important;padding:0!important;min-height:100v
       <div class="name">采购单据全流程管理系统<em>V2.1</em></div>
     </div>
     <button class="top-toggle" id="toggle-side" title="折叠 / 展开侧边栏">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
     </button>
-    <div class="top-tabs" id="top-tabs"><span class="on" data-top="dashboard">工作台</span><span class="" data-top="my">我的申请</span></div>
+    <div class="top-tabs" id="top-tabs"></div>
     <div class="top-actions">
       <div class="role-switch">
-        <button class="role-btn" id="role-btn" title="当前角色：申请人">
+        <button class="role-btn" id="role-btn">
           <span class="r-ico" id="role-ico">申</span>
           <span id="role-name">申请人</span>
-          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
         </button>
-        <div class="role-menu" id="role-menu"><div class="rm-title">切换角色（权限与数据范围实时变化）</div><div class="role-item active" data-role="applicant">
-        <div class="ri">申</div>
-        <div><div class="rn">申请人</div><div class="rd">新建申请、我的申请、消息中心；可撤回未通过的申请，可编辑驳回单据</div></div>
-      </div><div class="role-item " data-role="head">
-        <div class="ri">负</div>
-        <div><div class="rn">部门负责人</div><div class="rd">审批中心、我的申请、台账；≤ ¥1,000 单据在其节点即终审</div></div>
-      </div><div class="role-item " data-role="buyer">
-        <div class="ri">采</div>
-        <div><div class="rn">采购员（执行）</div><div class="rd">采购任务、收货登记、入库登记、台账；负责下单与到货跟进</div></div>
-      </div><div class="role-item " data-role="finance">
-        <div class="ri">财</div>
-        <div><div class="rn">财务</div><div class="rd">审批中心、台账、对账视图；可导出全字段模板</div></div>
-      </div><div class="role-item " data-role="admin">
-        <div class="ri">管</div>
-        <div><div class="rn">管理员</div><div class="rd">权限配置全线、账号管理、审计日志；导出须单独授权并留痕</div></div>
-      </div><div class="role-item " data-role="keeper">
-        <div class="ri">仓</div>
-        <div><div class="rn">仓管</div><div class="rd">入库登记、台账只读；不参与采购与审批决策</div></div>
-      </div></div>
+        <div class="role-menu" id="role-menu"></div>
       </div>
       <button class="top-icon" id="msg-bell" title="消息中心">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.7 21a2 2 0 0 1-3.4 0"></path></svg>
-        <span class="dot" id="unread-dot" style="display: block;">6</span>
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+        <span class="dot" id="unread-dot">6</span>
       </button>
       <div class="user-chip">
         <div class="avatar" id="user-avatar">张</div>
@@ -783,76 +455,19 @@ body.auth-mode .main{margin-left:0!important;padding:0!important;min-height:100v
     </div>
   </header>
   <aside class="sidebar">
-    <div class="side-scroll" id="side-menu"><div class="menu-group" data-group="0">
-      <button class="group-title" data-group-toggle="0"><span>工作台</span>
-        <svg class="chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
-      </button>
-      <div class="menu-items"><a class="menu-item active" data-page="dashboard" title="首页工作台">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></svg><span class="menu-label">首页工作台</span>
-        
-        
-      </a><a class="menu-item" data-page="proto" title="原型页面索引">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="7" height="15" rx="1"></rect><rect x="14" y="4.5" width="7" height="15" rx="1"></rect><line x1="10" y1="12" x2="14" y2="12"></line></svg><span class="menu-label">原型页面索引</span>
-        
-        
-      </a></div>
-    </div><div class="menu-group" data-group="1">
-      <button class="group-title" data-group-toggle="1"><span>采购申请</span>
-        <svg class="chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
-      </button>
-      <div class="menu-items"><a class="menu-item" data-page="new" title="新建申请">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg><span class="menu-label">新建申请</span>
-        
-        
-      </a><a class="menu-item" data-page="my" title="我的申请">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6.5A2.5 2.5 0 0 0 4 4.5v15A2.5 2.5 0 0 0 6.5 22h11a2.5 2.5 0 0 0 2.5-2.5V8Z"></path><path d="M14 2v6h6"></path><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="13" y2="17"></line></svg><span class="menu-label">我的申请</span>
-        
-        
-      </a><a class="menu-item" data-page="ai-upload" title="AI 识别上传">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8l1.9 5.5 5.5 1.9-5.5 1.9L12 17.6l-1.9-5.5L4.6 10.2l5.5-1.9Z"></path><path d="M19 16.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9Z"></path></svg><span class="menu-label">AI 识别上传</span>
-        
-        
-      </a></div>
-    </div><div class="menu-group" data-group="6">
-      <button class="group-title" data-group-toggle="6"><span>消息提醒</span>
-        <svg class="chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
-      </button>
-      <div class="menu-items"><a class="menu-item" data-page="messages" title="消息中心">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.7 21a2 2 0 0 1-3.4 0"></path></svg><span class="menu-label">消息中心</span>
-        <span class="badge" style="display: inline-flex;">6</span>
-        
-      </a><a class="menu-item" data-page="msg-pref" title="消息详情与偏好">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.7 21a2 2 0 0 1-3.4 0"></path></svg><span class="menu-label">消息详情与偏好</span>
-        
-        
-      </a></div>
-    </div><div class="menu-group" data-group="7">
-      <button class="group-title" data-group-toggle="7"><span>个人中心</span>
-        <svg class="chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
-      </button>
-      <div class="menu-items"><a class="menu-item" data-page="phone" title="手机号变更">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"></rect><line x1="10" y1="18.5" x2="14" y2="18.5"></line></svg><span class="menu-label">手机号变更</span>
-        
-        
-      </a><a class="menu-item" data-page="login" title="登录页原型">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10" width="15" height="10.5" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path><line x1="12" y1="14.5" x2="12" y2="17"></line></svg><span class="menu-label">登录页原型</span>
-        
-        
-      </a></div>
-    </div></div>
+    <div class="side-scroll" id="side-menu"></div>
+    <div class="side-foot"><span class="live"></span>审批服务正常 · 预算服务降级中</div>
   </aside>
   <main class="main">
-    <div class="crumb" id="crumb"><span>工作台</span><span class="sep">/</span><b class="cur">首页工作台</b></div>
+    <div class="crumb" id="crumb"></div>
     <div class="page-head">
       <div>
-        <h1 id="page-title">首页工作台</h1>
+        <h1 id="page-title">工作台</h1>
+        <p class="page-desc" id="page-desc"></p>
       </div>
       <div class="page-actions" id="page-actions"></div>
     </div>
-    <div class="global-alert demo-only" id="global-alert">
-      <span class="ga-ico">!</span>
-      <div><b>预算服务当前暂不可用：</b>新建申请将跳过实时预算校验，提交后标记「预算待核」，由审批人与财务人工复核。</div>
-    </div>
+    <div class="role-banner" id="role-banner"></div>
     <div id="view"></div>
   </main>
 </div>
@@ -860,39 +475,19 @@ body.auth-mode .main{margin-left:0!important;padding:0!important;min-height:100v
 <div id="drawer-root"></div>
 <div id="toast-root"></div>
 <script>
-/* 首页工作台（独立单页）：从完整原型 index5.html 抽取，仅包含本页用到的样式与脚本。
-   顶栏 / 侧栏中的其它页面会跳回完整原型（见 APP_HREF）。 */
-/* ================= 1. 基础工具 / 运行环境 ================= */
-
+/* =========================================================================
+   1. 基础工具
+   ========================================================================= */
 const $ = (s, r = document) => r.querySelector(s);
-
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-
 const esc = v => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;')
   .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-
 const pad2 = n => String(n).padStart(2, '0');
-
 const money = n => '¥' + Number(n || 0).toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
 const nowStr = () => {
   const d = new Date();
   return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
 };
-
-const DEMO_MODE = typeof window.__DEMO_MODE__ === 'boolean' ? window.__DEMO_MODE__
-  : new URLSearchParams(location.search).get('demo') !== '0';
-document.documentElement.classList.toggle('demo-off', !DEMO_MODE);
-
-const APP_HREF = 'index5.html';
-
-function goApp(page) {
-  const target = page || (location.hash || '').replace(/^#\/?/, '');
-  if (APP_HREF) { location.href = APP_HREF + '#/' + target; return; }
-  toast('本文件仅包含「首页工作台」，其余页面请在完整原型中查看', 'warn');
-  history.replaceState(null, '', location.pathname + location.search + '#/dashboard');
-  route();
-}
 
 const ICONS = {
   dashboard:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
@@ -916,61 +511,56 @@ const ICONS = {
   flow:'<circle cx="6" cy="6" r="2.6"/><circle cx="6" cy="18" r="2.6"/><circle cx="18" cy="12" r="2.6"/><path d="M8.6 6H12a3 3 0 0 1 3 3v.4"/><path d="M8.6 18H12a3 3 0 0 0 3-3v-.4"/>',
   sliders:'<line x1="4" y1="8" x2="20" y2="8"/><line x1="4" y1="16" x2="20" y2="16"/><circle cx="9" cy="8" r="2.2" fill="#fff"/><circle cx="15" cy="16" r="2.2" fill="#fff"/>',
   upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 8 12 3 17 8"/><line x1="12" y1="3" x2="12" y2="15"/>',
-  time:'<circle cx="12" cy="12" r="9.5"/><polyline points="12 7 12 12 15.5 14"/>',
-  lock:'<rect x="4.5" y="10" width="15" height="10.5" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><line x1="12" y1="14.5" x2="12" y2="17"/>',
-  spark:'<path d="M12 2.8l1.9 5.5 5.5 1.9-5.5 1.9L12 17.6l-1.9-5.5L4.6 10.2l5.5-1.9Z"/><path d="M19 16.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9Z"/>',
-  compare:'<rect x="3" y="4.5" width="7" height="15" rx="1"/><rect x="14" y="4.5" width="7" height="15" rx="1"/><line x1="10" y1="12" x2="14" y2="12"/>',
-  phone:'<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><line x1="10" y1="18.5" x2="14" y2="18.5"/>',
-  copy:'<rect x="8" y="8" width="11" height="11" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>'
+  time:'<circle cx="12" cy="12" r="9.5"/><polyline points="12 7 12 12 15.5 14"/>'
 };
-
 function icon(name, size = 15) {
   return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor"
     stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICONS[name] || ''}</svg>`;
 }
 
+/* =========================================================================
+   2. 角色与权限（RBAC 单一来源）
+   ========================================================================= */
+const CAPS = ['新建申请','编辑我的单据','提交审批','撤回申请','查看台账','导出台账','审批单据','批量审批','收货登记','入库登记','对账视图','权限配置','账号管理','审计日志'];
 const ROLES = {
   applicant: {
     name:'申请人', short:'申', user:'张伟', dept:'行政部',
     desc:'新建申请、我的申请、消息中心；可撤回未通过的申请，可编辑驳回单据',
     caps:['新建申请','编辑我的单据','提交审批','撤回申请'],
-    pages:['dashboard','new','my','ai-upload','ai-confirm','msg-pref','messages']
+    pages:['dashboard','new','my','messages']
   },
   head: {
     name:'部门负责人', short:'负', user:'王芳', dept:'行政部',
     desc:'审批中心、我的申请、台账；≤ ¥1,000 单据在其节点即终审',
     caps:['新建申请','编辑我的单据','提交审批','撤回申请','查看台账','审批单据','批量审批'],
-    pages:['dashboard','new','my','approvals','ledger','ask','ai-upload','ai-confirm','msg-pref','messages']
+    pages:['dashboard','new','my','approvals','ledger','messages']
   },
   buyer: {
     name:'采购员（执行）', short:'采', user:'李明', dept:'采购部',
     desc:'采购任务、收货登记、入库登记、台账；负责下单与到货跟进',
     caps:['查看台账','收货登记','入库登记'],
-    pages:['dashboard','tasks','inbound','ledger','ask','msg-pref','messages']
+    pages:['dashboard','tasks','inbound','ledger','messages']
   },
   finance: {
     name:'财务', short:'财', user:'陈静', dept:'财务部',
     desc:'审批中心、台账、对账视图；可导出全字段模板',
     caps:['查看台账','导出台账','审批单据','批量审批','对账视图'],
-    pages:['dashboard','approvals','ledger','recon','ask','msg-pref','messages']
+    pages:['dashboard','approvals','ledger','recon','messages']
   },
   admin: {
     name:'管理员', short:'管', user:'系统管理员', dept:'信息中心',
     desc:'权限配置全线、账号管理、审计日志；导出须单独授权并留痕',
     caps:['查看台账','导出台账','对账视图','权限配置','账号管理','审计日志'],
-    pages:['dashboard','ledger','recon','tasks','perm','flow','tiers','config-role','dup','org','accounts','audit','ask','msg-pref','messages']
+    pages:['dashboard','ledger','recon','tasks','perm','flow','tiers','config-role','accounts','audit','messages']
   },
   keeper: {
     name:'仓管', short:'仓', user:'刘洋', dept:'仓储部',
     desc:'入库登记、台账只读；不参与采购与审批决策',
     caps:['查看台账','入库登记'],
-    pages:['dashboard','inbound','ledger','ask','msg-pref','messages']
+    pages:['dashboard','inbound','ledger','messages']
   }
 };
-
 const ROLE_KEYS = ['applicant','head','buyer','finance','admin','keeper'];
-
-const PUBLIC_PAGES = ['login','phone','proto'];
 
 const STATE = {
   role: location.hash.indexOf('role=') > -1 ? '' : 'applicant',
@@ -979,30 +569,25 @@ const STATE = {
   ledgerTab: 'list',
   newStep: 1,
   newDraft: null,
-  ledgerFilters: null,
-  aiFiles: [],
-  aiResult: null,
-  msgDetailId: ''
+  ledgerFilters: null
 };
 STATE.role = 'applicant';
 
 function curRole() { return ROLES[STATE.role]; }
+function can(cap) { return curRole().caps.indexOf(cap) > -1; }
+function userRoleLabel() { return curRole().name; }
 
+/* 菜单（按角色过滤） */
 const MENU = [
-  { group:'工作台', items:[
-    { id:'dashboard', label:'首页工作台', icon:'dashboard' },
-    { id:'proto', label:'原型页面索引', icon:'compare' }
-  ]},
+  { group:'工作台', items:[{ id:'dashboard', label:'首页工作台', icon:'dashboard' }] },
   { group:'采购申请', items:[
     { id:'new', label:'新建申请', icon:'plus' },
-    { id:'my', label:'我的申请', icon:'doc' },
-    { id:'ai-upload', label:'AI 识别上传', icon:'spark' }
+    { id:'my', label:'我的申请', icon:'doc' }
   ]},
   { group:'审批中心', items:[{ id:'approvals', label:'待我审批', icon:'check' }] },
   { group:'单据台账', items:[
     { id:'ledger', label:'单据台账', icon:'ledger' },
-    { id:'recon', label:'对账视图', icon:'chart' },
-    { id:'ask', label:'自然语言查账', icon:'search' }
+    { id:'recon', label:'对账视图', icon:'chart' }
   ]},
   { group:'采购执行', items:[
     { id:'tasks', label:'采购任务', icon:'cart' },
@@ -1012,22 +597,32 @@ const MENU = [
     { id:'perm', label:'角色权限', icon:'shield' },
     { id:'flow', label:'审批流配置', icon:'flow' },
     { id:'tiers', label:'金额分档', icon:'sliders' },
-    { id:'config-role', label:'角色人员配置', icon:'user' },
-    { id:'dup', label:'重复检测配置', icon:'compare' },
-    { id:'org', label:'组织架构导入', icon:'upload' },
+    { id:'config-role', label:'角色人员 / 重复检测', icon:'user' },
     { id:'accounts', label:'账号管理', icon:'user' },
     { id:'audit', label:'审计日志', icon:'time' }
   ]},
-  { group:'消息提醒', items:[
-    { id:'messages', label:'消息中心', icon:'bell' },
-    { id:'msg-pref', label:'消息详情与偏好', icon:'bell' }
-  ]},
-  { group:'个人中心', items:[
-    { id:'phone', label:'手机号变更', icon:'phone' },
-    { id:'login', label:'登录页原型', icon:'lock' }
-  ]}
+  { group:'消息提醒', items:[{ id:'messages', label:'消息中心', icon:'bell' }] }
 ];
 
+/* =========================================================================
+   3. 基础字典与 Mock 数据（单据 22 条，覆盖八状态 / 四风险 / 三档金额）
+   ========================================================================= */
+const DEPTS = ['行政部','市场部','研发中心','财务部','生产部','人力资源部','采购部','仓储部'];
+const DEPT_TREE = [
+  { name:'总部', children:['行政部','财务部','人力资源部','采购部','仓储部'] },
+  { name:'业务中心', children:['市场部','生产部'] },
+  { name:'研发中心', children:['研发中心'] }
+];
+const CATS = ['办公用品','IT设备','办公家具','耗材','印刷服务','劳保用品','实验试剂','软件服务'];
+const SUPPLIERS = ['上海晨光文具','得力集团','京东企业购','联想（北京）','格之格耗材','苏州办公家具','杭州印务','北京华联办公','深圳迈瑞','广州视源电子'];
+const PEOPLE = [
+  { name:'张伟', dept:'行政部', role:'申请人' }, { name:'王芳', dept:'行政部', role:'部门负责人' },
+  { name:'李明', dept:'采购部', role:'采购员' }, { name:'陈静', dept:'财务部', role:'财务经理' },
+  { name:'赵启明', dept:'财务部', role:'财务负责人' }, { name:'刘建国', dept:'总部', role:'总经理' },
+  { name:'刘洋', dept:'仓储部', role:'仓管' }, { name:'李娜', dept:'市场部', role:'市场专员' },
+  { name:'王强', dept:'研发中心', role:'工程师' }, { name:'孙浩', dept:'研发中心', role:'研发经理' },
+  { name:'周颖', dept:'市场部', role:'市场经理' }, { name:'赵敏', dept:'人力资源部', role:'HRBP' }
+];
 const BUDGETS = {
   '行政部':{ total:10000, used:6000 },
   '市场部':{ total:120000, used:60000 },
@@ -1038,7 +633,14 @@ const BUDGETS = {
   '采购部':{ total:80000, used:20000 },
   '仓储部':{ total:30000, used:5000 }
 };
+const TIERS = [
+  { min:0, max:1000, label:'≤ ¥1,000', nodes:['部门负责人'] },
+  { min:1000, max:5000, label:'¥1,000 – ¥5,000', nodes:['部门负责人','财务复核'] },
+  { min:5000, max:10000, label:'¥5,000 – ¥10,000', nodes:['部门负责人','财务复核','财务负责人'] },
+  { min:10000, max:Infinity, label:'> ¥10,000', nodes:['部门负责人','财务复核','财务负责人','总经理'] }
+];
 
+/* 原始单据：[id,status,applicant,dept,cats,supplier,risk,budgetPending,reason,items,attach,ver,created,updated] */
 const DOC_RAW = [
 ['PC-2026-0031','审批中','张伟','行政部',['办公用品','耗材'],'上海晨光文具','高',false,'Q4 办公耗材集中补充，打印纸与签字笔告急',[['A4复印纸','70g 500张/包',60,23.5,13],['中性笔','0.5mm 黑色',120,2.8,13]],['三家比价单.pdf','需求清单.xlsx'],2,'2026-11-30 09:12','2026-12-01 10:24'],
 ['PC-2026-0033','审批中','赵敏','人力资源部',['劳保用品'],'北京华联办公','无',false,'新员工入职工牌与工服补充',[['员工工牌','PVC 双面',60,8,13]],['入职名单.xlsx'],1,'2026-12-01 09:05','2026-12-01 09:05'],
@@ -1065,11 +667,12 @@ const DOC_RAW = [
 ];
 
 const DOC_STATUS = ['草稿','审批中','已通过','已入库','归档','驳回','撤回','作废'];
-
+const RISK_LEVELS = ['高','中','低','无'];
 const STATUS_TAG = {
   '草稿':'gray', '审批中':'blue', '已通过':'green', '已入库':'green',
   '归档':'dark', '驳回':'red', '撤回':'gray', '作废':'dark'
 };
+const RISK_TAG = { '高':'red', '中':'orange', '低':'blue', '无':'gray' };
 
 function addHours(str, h) {
   const d = new Date(str.replace(/-/g, '/'));
@@ -1147,10 +750,23 @@ const DOCS = DOC_RAW.map((row, idx) => {
   const last = doc.chain[doc.chain.length - 1];
   doc.node = doc.status === '审批中' ? last.node : '—';
   doc.approver = doc.status === '审批中' ? last.who : '—';
-  doc.nodeRole = doc.status === '审批中' ? nodeRoleCode(last.node) : null;
+  doc.nodeRole = doc.status === '审批中'
+    ? (last.node.indexOf('部门负责人') > -1 ? 'head' : (last.node.indexOf('财务') > -1 ? 'finance' : 'other'))
+    : null;
   return doc;
 });
 
+/* 审批路径预告：按金额返回节点链 */
+function previewPath(amount, over) {
+  const tier = TIERS.find(t => amount <= t.max) || TIERS[TIERS.length - 1];
+  const nodes = tier.nodes.slice();
+  if (over) nodes.push('超预算复核（财务负责人）');
+  return nodes;
+}
+
+/* =========================================================================
+   4. 任务 / 消息 / 审计 / 账号 / 权限矩阵
+   ========================================================================= */
 const TASKS = [
   { task_id:'PT-2026-021', doc_id:'PC-2026-0032', supplier:'京东企业购', status:'待下单', owner:'李明', createdAt:'2026-11-27 16:00', planDate:'2026-12-03', orderNo:'', items:[{name:'机械键盘 87 键', qty:12, received:0}], stockNo:'', location:'', keeper:'', sign:'', conclusion:'' },
   { task_id:'PT-2026-022', doc_id:'PC-2026-0026', supplier:'杭州印务', status:'已下单', owner:'李明', createdAt:'2026-11-25 17:30', planDate:'2026-12-02', orderNo:'PO-2026-1108', items:[{name:'商务名片 300g', qty:5, received:0}], stockNo:'', location:'', keeper:'', sign:'', conclusion:'' },
@@ -1165,10 +781,10 @@ const TASKS = [
 ];
 
 const MESSAGES = [
-  { msg_id:'MSG-0912', type:'待审批', title:'您有 1 笔单据待审批', content:'PC-2026-0031 张伟提交的办公耗材申请 ¥1,746.00 已进入财务复核节点。', time:'2026-12-01 10:24', read:false, doc:'PC-2026-0031', urgent:true },
+  { msg_id:'MSG-0912', type:'待审批', title:'您有 1 笔单据待审批', content:'PC-2026-0031 张伟提交的办公耗材申请 ¥1,746.00 已进入财务复核节点。', time:'2026-12-01 10:24', read:false, doc:'PC-2026-0031' },
   { msg_id:'MSG-0911', type:'超预算预警', title:'超预算单据待复核', content:'PC-2026-0019 价税合计 ¥6,480.00，超部门预算 8.00%，已追加超预算复核节点。', time:'2026-12-01 09:40', read:false, doc:'PC-2026-0019' },
   { msg_id:'MSG-0910', type:'被驳回', title:'单据 PC-2026-0028 被驳回', content:'驳回原因：需求不合理，白板笔库存充足，请核实后再提交。', time:'2026-11-28 09:15', read:false, doc:'PC-2026-0028' },
-  { msg_id:'MSG-0909', type:'入库提醒', title:'采购单 PO-2026-1092 部分到货', content:'装订机实收 1 台，欠 1 台，请跟催供应商。', time:'2026-11-29 16:30', read:false, doc:'PC-2026-0027', urgent:true },
+  { msg_id:'MSG-0909', type:'入库提醒', title:'采购单 PO-2026-1092 部分到货', content:'装订机实收 1 台，欠 1 台，请跟催供应商。', time:'2026-11-29 16:30', read:false, doc:'PC-2026-0027' },
   { msg_id:'MSG-0908', type:'已通过', title:'单据 PC-2026-0021 审批通过', content:'财务系统年费 ¥12,800.00 已完成全部审批节点，等待采购执行。', time:'2026-11-28 10:30', read:false, doc:'PC-2026-0021' },
   { msg_id:'MSG-0907', type:'系统通知', title:'预算服务降级通知', content:'预算接口 11-30 22:00 至 23:10 不可用，期间提交的单据已标记「预算待核」。', time:'2026-11-30 22:05', read:false, doc:'' },
   { msg_id:'MSG-0906', type:'待审批', title:'超预算复核待处理', content:'PC-2026-0023 研发中心服务器耗材 ¥8,060.00 已通过部门负责人，等待财务复核。', time:'2026-11-30 18:20', read:true, doc:'PC-2026-0023' },
@@ -1177,13 +793,6 @@ const MESSAGES = [
   { msg_id:'MSG-0903', type:'被驳回', title:'单据 PC-2026-0018 被驳回', content:'驳回原因：供应商不符，请改用入围供应商后重新提交。', time:'2026-11-26 10:40', read:true, doc:'PC-2026-0018' },
   { msg_id:'MSG-0902', type:'系统通知', title:'审批流配置已更新', content:'管理员调整了「> ¥10,000」节点的总经理审批顺序，仅对新提交单据生效。', time:'2026-11-25 15:12', read:true, doc:'' },
   { msg_id:'MSG-0901', type:'系统通知', title:'组织架构导入完成', content:'本次导入 12 人，2 条记录因部门编码不存在被拦截，详见导入报告。', time:'2026-11-24 10:02', read:true, doc:'' }
-];
-
-const NOTICES = [
-  { id:'CC-0007', doc:'PC-2026-0023', to:['head','finance'], from:'王芳', time:'2026-11-30 18:20', note:'研发中心服务器扩容，金额较大，请财务提前知悉', read:false },
-  { id:'CC-0006', doc:'PC-2026-0031', to:['finance'], from:'王芳', time:'2026-12-01 10:24', note:'Q4 办公耗材集中补充，已通过部门负责人节点', read:false },
-  { id:'CC-0005', doc:'PC-2026-0036', to:['head'], from:'李明', time:'2026-12-01 08:40', note:'打印中心硒鼓季度备货，请知悉预算占用', read:true },
-  { id:'CC-0004', doc:'PC-2026-0021', to:['finance'], from:'王芳', time:'2026-11-28 10:30', note:'财务系统年费已完成审批，等待采购执行', read:true }
 ];
 
 const AUDIT_LOGS = [
@@ -1203,15 +812,68 @@ const AUDIT_LOGS = [
   { log_id:'AUD-20261123-005', time:'2026-11-23 14:22', user:'刘洋', action:'入库登记', target:'RK-2026-0912', result:'成功', detail:'库位 A-03-12；验收结论合格' }
 ];
 
-/* ================= 4. 通用展示 ================= */
+const ACCOUNTS = [
+  { account:'zhangwei', name:'张伟', role:'申请人', dept:'行政部', status:'启用', last:'2026-12-01 09:12', phone:'138****2210' },
+  { account:'wangfang', name:'王芳', role:'部门负责人', dept:'行政部', status:'启用', last:'2026-12-01 10:26', phone:'139****8801' },
+  { account:'liming', name:'李明', role:'采购员', dept:'采购部', status:'启用', last:'2026-12-01 09:40', phone:'137****5520' },
+  { account:'chenjing', name:'陈静', role:'财务', dept:'财务部', status:'启用', last:'2026-12-01 10:26', phone:'136****7732' },
+  { account:'zhaoqm', name:'赵启明', role:'财务', dept:'财务部', status:'启用', last:'2026-11-30 18:00', phone:'135****4418' },
+  { account:'liuyang', name:'刘洋', role:'仓管', dept:'仓储部', status:'启用', last:'2026-11-30 16:12', phone:'134****9905' },
+  { account:'liuyj', name:'刘建国', role:'部门负责人', dept:'总部', status:'启用', last:'2026-11-29 09:20', phone:'133****1102' },
+  { account:'shonghao', name:'孙浩', role:'申请人', dept:'研发中心', status:'启用', last:'2026-11-29 17:06', phone:'132****3345' },
+  { account:'zhouying', name:'周颖', role:'申请人', dept:'市场部', status:'停用', last:'2026-11-18 09:10', phone:'131****6678' },
+  { account:'admin', name:'系统管理员', role:'管理员', dept:'信息中心', status:'启用', last:'2026-12-01 09:58', phone:'130****0001' }
+];
 
+const PERM = {};
+ROLE_KEYS.forEach(k => {
+  PERM[k] = {};
+  CAPS.forEach(c => { PERM[k][c] = ROLES[k].caps.indexOf(c) > -1; });
+});
+
+const FLOW_NODES = [
+  { id:'n1', name:'部门负责人审批', role:'部门负责人', people:['王芳'], cond:'全部单据', required:true },
+  { id:'n2', name:'财务复核', role:'财务', people:['陈静'], cond:'金额 > ¥1,000', required:true },
+  { id:'n3', name:'财务负责人审批', role:'财务', people:['赵启明'], cond:'金额 > ¥5,000', required:true },
+  { id:'n4', name:'总经理审批', role:'部门负责人', people:['刘建国'], cond:'金额 > ¥10,000', required:true }
+];
+
+const DUP_CONFIG = {
+  window:'7 天',
+  dimensions:['供应商','品类','金额'],
+  tolerance:5,
+  block:false,
+  similarity:0.85
+};
+
+const ORG_FAILS = [
+  { row:7, dept:'市场部-华东区', reason:'部门编码 D-1099 不存在' },
+  { row:12, dept:'研发中心-算法组', reason:'上级部门未匹配（请先导入研发中心）' }
+];
+
+let ADMIN_EXPORT_AUTH = false;
+let SAVED_VIEWS = [];
+
+/* =========================================================================
+   5. 通用组件：菜单 / 路由 / 表格 / 弹窗 / 抽屉 / Toast
+   ========================================================================= */
 function statusTag(s) {
   return `<span class="tag tag-${STATUS_TAG[s] || 'gray'} tag-dot">${s}</span>`;
+}
+function riskMark(r) {
+  if (!r || r === '无') return '<span class="risk-none">—</span>';
+  const cls = { 高:'risk-high', 中:'risk-mid', 低:'risk-low' }[r];
+  return `<span class="risk-tag ${cls}">● ${r}风险</span>`;
+}
+function amountHTML(d) {
+  return `<span class="amount ${d.budgetOver ? 'over' : ''}">${money(d.amount)}</span>
+    ${d.budgetOver ? '<span class="sup-badge">超预算</span>' : ''}
+    ${d.budgetPending ? '<span class="sup-badge">预算待核</span>' : ''}`;
 }
 
 function renderRoleMenu() {
   const menu = $('#role-menu');
-  menu.innerHTML = `<div class="rm-title">切换角色（权限与数据范围实时变化）</div>` +
+  menu.innerHTML = `<div class="rm-title">切换角色视角（权限与数据范围实时变化）</div>` +
     ROLE_KEYS.map(k => {
       const r = ROLES[k];
       return `<div class="role-item ${STATE.role === k ? 'active' : ''}" data-role="${k}">
@@ -1225,7 +887,6 @@ function renderRoleMenu() {
       if (k === STATE.role) { menu.classList.remove('open'); return; }
       STATE.role = k;
       STATE.newDraft = null;
-      STATE.editingId = null;
       STATE.ledgerFilters = null;
       const allowed = curRole().pages;
       const target = allowed.indexOf(STATE.page) > -1 ? STATE.page : 'dashboard';
@@ -1236,7 +897,7 @@ function renderRoleMenu() {
       updateUnread();
       location.hash = '#/' + target;
       route();
-      toast(`已切换为 ${ROLES[k].name}`);
+      toast(`已切换为 ${ROLES[k].name} 视角`);
     });
   });
 }
@@ -1249,14 +910,18 @@ function syncRoleUI() {
   $('#user-name').textContent = r.user;
   $('#user-avatar').textContent = r.user.slice(0, 1);
   $('#role-btn').title = '当前角色：' + r.name;
+  $('#role-banner').innerHTML = `<span class="rb-tag">当前视角：${r.name}</span>
+    <span>${r.user} · ${r.dept}　${r.desc}</span>
+    <span class="rb-link" id="rb-switch">切换角色</span>`;
+  const sw = $('#rb-switch');
+  if (sw) sw.addEventListener('click', () => { $('#role-menu').classList.add('open'); });
 }
 
 function renderMenu() {
   const host = $('#side-menu');
   const allowed = curRole().pages;
   host.innerHTML = MENU.map((g, gi) => {
-    const items = g.items.filter(it => (allowed.indexOf(it.id) > -1 || PUBLIC_PAGES.indexOf(it.id) > -1) &&
-      (DEMO_MODE || it.id !== 'proto'));
+    const items = g.items.filter(it => allowed.indexOf(it.id) > -1);
     if (!items.length) return '';
     return `<div class="menu-group" data-group="${gi}">
       <button class="group-title" data-group-toggle="${gi}"><span>${g.group}</span>
@@ -1264,8 +929,8 @@ function renderMenu() {
       </button>
       <div class="menu-items">${items.map(it => `<a class="menu-item" data-page="${it.id}" title="${esc(it.label)}">
         ${icon(it.icon, 15)}<span class="menu-label">${it.label}</span>
-        ${it.id === 'messages' ? `<span class="badge">${fmtBadge(MESSAGES.filter(m => !m.read).length)}</span>` : ''}
-        ${it.id === 'approvals' ? `<span class="badge">${fmtBadge(pendingForRole().length)}</span>` : ''}
+        ${it.id === 'messages' ? `<span class="badge">${MESSAGES.filter(m => !m.read).length}</span>` : ''}
+        ${it.id === 'approvals' ? `<span class="badge">${pendingForRole().length}</span>` : ''}
       </a>`).join('')}</div>
     </div>`;
   }).join('');
@@ -1273,10 +938,7 @@ function renderMenu() {
     btn.addEventListener('click', () => btn.closest('.menu-group').classList.toggle('closed'));
   });
   host.querySelectorAll('.menu-item').forEach(item => {
-    item.addEventListener('click', () => {
-      if (item.dataset.page === 'new') startNewDoc();
-      else location.hash = '#/' + item.dataset.page;
-    });
+    item.addEventListener('click', () => { location.hash = '#/' + item.dataset.page; });
   });
 }
 
@@ -1295,26 +957,22 @@ function renderTopTabs() {
   });
 }
 
-/* ================= 5. 路由 / 表格 / 弹层组件 ================= */
-
 const ROUTES = {};
 
 function route() {
   let id = (location.hash || '').replace(/^#\/?/, '');
-  /* 独立版只包含「首页工作台」：其余页面统一跳回完整原型 */
-  if (id && id !== 'dashboard') { goApp(); return; }
   const allowed = curRole().pages;
-  if (!ROUTES[id] || (allowed.indexOf(id) === -1 && PUBLIC_PAGES.indexOf(id) === -1)) {
+  if (!ROUTES[id] || allowed.indexOf(id) === -1) {
     id = 'dashboard';
     if ((location.hash || '') !== '#/dashboard') location.hash = '#/dashboard';
   }
   const r = ROUTES[id];
   STATE.page = id;
-  document.body.classList.toggle('auth-mode', id === 'login');
 
   const group = r.group || '';
-  $('#crumb').innerHTML = `<span>${group}</span><span class="sep">/</span><b class="cur">${r.title}</b>`;
+  $('#crumb').innerHTML = `<span>${group}</span><span class="sep">/</span><b>${r.title}</b>`;
   $('#page-title').textContent = r.title;
+  $('#page-desc').textContent = r.desc || '';
   document.title = `${r.title} · 采购单据全流程管理系统`;
   $('#page-actions').innerHTML = r.actions ? r.actions() : '';
 
@@ -1328,6 +986,7 @@ function route() {
   updateUnread();
 }
 
+/* 数据表格组件：分页 / 多选 / 行操作 */
 class DataTable {
   constructor(host, cfg) {
     this.host = host;
@@ -1337,27 +996,21 @@ class DataTable {
     this.page = 1;
     this.size = cfg.pageSize || 20;
     this.sel = new Set();
-    this.sticky = false;
     host.innerHTML = '<div class="table-wrap"><table><thead></thead><tbody></tbody></table></div><div class="pager"></div>';
-    this.wrap = host.querySelector('.table-wrap');
-    this.table = host.querySelector('table');
     this.thead = host.querySelector('thead');
     this.tbody = host.querySelector('tbody');
     this.pager = host.querySelector('.pager');
     host.addEventListener('click', e => this.onClick(e));
     host.addEventListener('change', e => this.onChange(e));
-    host.addEventListener('toggle', e => this.onToggle(e), true);
     this.render();
   }
-  selInfo() { return { locked: this.rows.filter(r => this.isLocked(r)).length }; }
   setRows(rows) {
     this.rows = rows.slice();
     this.page = 1;
     this.sel.clear();
     this.render();
-    this.cfg.onSelect && this.cfg.onSelect(0, this.selInfo());
+    this.cfg.onSelect && this.cfg.onSelect(0);
   }
-  isLocked(row) { return !!(this.cfg.rowLocked && this.cfg.rowLocked(row)); }
   totalPages() { return Math.max(1, Math.ceil(this.rows.length / this.size)); }
   current() {
     const s = (this.page - 1) * this.size;
@@ -1367,30 +1020,22 @@ class DataTable {
   render() {
     const c = this.cfg, cols = c.columns;
     const pageRows = this.current();
-    const pickable = pageRows.filter(r => !this.isLocked(r));
-    const all = pickable.length > 0 && pickable.every(r => this.sel.has(String(r[this.key])));
-    const some = pickable.some(r => this.sel.has(String(r[this.key])));
+    const all = pageRows.length > 0 && pageRows.every(r => this.sel.has(String(r[this.key])));
     const count = cols.length + (c.selectable ? 1 : 0) + (c.actions ? 1 : 0);
-    this.sticky = !!(c.sticky || this.rows.length > 20);
-    this.wrap.classList.toggle('sticky', this.sticky);
     this.thead.innerHTML = `<tr>
-      ${c.selectable ? '<th class="chk-col"><input type="checkbox" class="chk all-chk" aria-label="全选本页"></th>' : ''}
-      ${cols.map(col => `<th class="${col.align === 'right' ? 'ta-r' : ''}${col.num ? ' amount' : ''}" ${col.width ? `style="width:${col.width}px"` : ''}>${col.label}</th>`).join('')}
+      ${c.selectable ? `<th class="chk-col"><input type="checkbox" class="chk all-chk" ${all ? 'checked' : ''}></th>` : ''}
+      ${cols.map(col => `<th class="${col.align === 'right' ? 'ta-r' : ''}" ${col.width ? `style="width:${col.width}px"` : ''}>${col.label}</th>`).join('')}
       ${c.actions ? '<th class="ta-r" style="padding-right:12px">操作</th>' : ''}
     </tr>`;
-    const allChk = this.thead.querySelector('.all-chk');
-    if (allChk) { allChk.checked = all; allChk.indeterminate = some && !all; }
     this.tbody.innerHTML = pageRows.length ? pageRows.map(row => {
       const rid = String(row[this.key]);
-      const sel = this.sel.has(rid), locked = this.isLocked(row);
-      return `<tr data-id="${esc(rid)}" class="${sel ? 'selected' : ''} ${locked ? 'row-locked' : ''} ${c.rowClass ? c.rowClass(row) : ''}">
-        ${c.selectable ? `<td class="chk-col">${locked
-          ? `<input type="checkbox" class="chk" disabled title="${esc(typeof c.lockedReason === 'function' ? c.lockedReason(row) : (c.lockedReason || '该行不可批量处理'))}"><span class="lock-tag">${esc(typeof c.lockedText === 'function' ? c.lockedText(row) : (c.lockedText || '逐单'))}</span>`
-          : `<input type="checkbox" class="chk row-chk" ${sel ? 'checked' : ''}>`}</td>` : ''}
-        ${cols.map(col => `<td class="${col.align === 'right' ? 'ta-r' : ''}${col.num ? ' amount' : ''}${col.className ? ' ' + col.className : ''}">${col.render ? col.render(row) : esc(row[col.key])}</td>`).join('')}
+      const sel = this.sel.has(rid);
+      return `<tr data-id="${esc(rid)}" class="${sel ? 'selected' : ''} ${c.rowClass ? c.rowClass(row) : ''}">
+        ${c.selectable ? `<td class="chk-col"><input type="checkbox" class="chk row-chk" ${sel ? 'checked' : ''}></td>` : ''}
+        ${cols.map(col => `<td class="${col.align === 'right' ? 'ta-r' : ''}">${col.render ? col.render(row) : esc(row[col.key])}</td>`).join('')}
         ${c.actions ? `<td class="act-col">${c.actions(row)}</td>` : ''}
       </tr>`;
-    }).join('') : `<tr><td colspan="${count}">${emptyHTML(c.empty)}</td></tr>`;
+    }).join('') : `<tr><td colspan="${count}"><div class="tbl-empty">${icon('empty', 28)}暂无符合条件的数据</div></td></tr>`;
     this.renderPager();
   }
   renderPager() {
@@ -1422,10 +1067,6 @@ class DataTable {
       return;
     }
     if (e.target.closest('select')) return;
-    if (e.target.closest('[data-empty-act]')) {
-      this.cfg.empty && this.cfg.empty.action && this.cfg.empty.action.onClick();
-      return;
-    }
     const act = e.target.closest('[data-act]');
     if (act) {
       e.stopPropagation();
@@ -1433,7 +1074,7 @@ class DataTable {
       this.cfg.onAction && this.cfg.onAction(act.dataset.act, row, this);
       return;
     }
-    if (this.cfg.onRowClick && !e.target.closest('input,button,a,details,summary,label')) {
+    if (this.cfg.onRowClick && !e.target.closest('input')) {
       const tr = e.target.closest('tbody tr[data-id]');
       if (tr) {
         const row = this.rows.find(r => String(r[this.key]) === tr.dataset.id);
@@ -1441,50 +1082,23 @@ class DataTable {
       }
     }
   }
-  onToggle(e) {
-    const d = e.target;
-    if (!d.matches || !d.matches('details.more') || !d.open) return;
-    $$('details.more[open]', this.host).forEach(x => { if (x !== d) x.open = false; });
-    d.classList.remove('up');
-    if (!this.sticky) return;
-    const wr = this.wrap.getBoundingClientRect();
-    const tr = d.closest('tr').getBoundingClientRect();
-    if (tr.bottom + 170 > wr.bottom && tr.top - 150 > wr.top) d.classList.add('up');
-  }
   onChange(e) {
     const t = e.target;
     if (t.classList.contains('page-size')) { this.size = parseInt(t.value, 10); this.page = 1; this.render(); return; }
     if (t.classList.contains('all-chk')) {
-      const page = this.current();
-      page.forEach(r => {
-        if (this.isLocked(r)) return;
-        t.checked ? this.sel.add(String(r[this.key])) : this.sel.delete(String(r[this.key]));
-      });
-      this.render();
-      const lockedN = page.filter(r => this.isLocked(r)).length;
-      if (t.checked && lockedN && this.cfg.lockedTip !== false) {
-        toast(`已跳过 ${lockedN} 条锁定单据：${typeof this.cfg.lockedText === 'function' ? '高风险需逐单审批' : (this.cfg.lockedText || '高风险需逐单审批')}`, 'warn');
-      }
-      this.cfg.onSelect && this.cfg.onSelect(this.sel.size, this.selInfo());
-      return;
+      this.current().forEach(r => t.checked ? this.sel.add(String(r[this.key])) : this.sel.delete(String(r[this.key])));
+      this.render(); this.cfg.onSelect && this.cfg.onSelect(this.sel.size); return;
     }
     if (t.classList.contains('row-chk')) {
       const id = t.closest('tr').dataset.id;
       t.checked ? this.sel.add(id) : this.sel.delete(id);
       t.closest('tr').classList.toggle('selected', t.checked);
-      const allChk = this.thead.querySelector('.all-chk');
-      if (allChk) {
-        const pickable = this.current().filter(r => !this.isLocked(r));
-        const all = pickable.length > 0 && pickable.every(r => this.sel.has(String(r[this.key])));
-        const some = pickable.some(r => this.sel.has(String(r[this.key])));
-        allChk.checked = all;
-        allChk.indeterminate = some && !all;
-      }
-      this.cfg.onSelect && this.cfg.onSelect(this.sel.size, this.selInfo());
+      this.cfg.onSelect && this.cfg.onSelect(this.sel.size);
     }
   }
 }
 
+/* 弹窗 / 确认 / 抽屉 / Toast */
 function openModal(o) {
   const root = $('#modal-root');
   const wrap = document.createElement('div');
@@ -1501,10 +1115,8 @@ function openModal(o) {
   });
   const ok = wrap.querySelector('[data-ok]');
   if (ok) ok.addEventListener('click', () => { if (o.onOk && o.onOk(wrap) === false) return; close(); });
-  if (o.gate) gateModal(wrap, o.gate);
   return { el:wrap, close };
 }
-
 function confirmAction(o) {
   return openModal({
     title: o.title || '操作确认', width:430,
@@ -1516,7 +1128,6 @@ function confirmAction(o) {
     onOk: o.onOk
   });
 }
-
 function openDrawer(o) {
   const root = $('#drawer-root');
   root.innerHTML = `<div class="drawer-mask" data-close></div>
@@ -1529,7 +1140,6 @@ function openDrawer(o) {
   root.querySelectorAll('[data-close]').forEach(el => el.addEventListener('click', close));
   return { root, close };
 }
-
 function toast(msg, type) {
   const box = $('#toast-root');
   const el = document.createElement('div');
@@ -1543,36 +1153,111 @@ function toast(msg, type) {
   }, 2300);
 }
 
-function emptyHTML(cfg, cls) {
-  cfg = cfg || {};
-  const act = cfg.action ? `<div class="empty-a"><button class="btn btn-primary" data-empty-act="1">${esc(cfg.action.label)}</button></div>` : '';
-  return `<div class="${cls || 'tbl-empty'}">${icon(cfg.icon || 'empty', 30)}
-    <div class="empty-t">${esc(cfg.title || '暂无符合条件的数据')}</div>
-    <div class="empty-d">${esc(cfg.desc || '试试调整筛选条件，或重置后重新查询')}</div>${act}</div>`;
+/* 表单 / 筛选 / 导出 */
+function formHTML(fields, values) {
+  values = values || {};
+  return `<div class="form-grid">${fields.map(f => {
+    const v = values[f.key] != null ? values[f.key] : (f.default != null ? f.default : '');
+    let ctrl;
+    if (f.type === 'select') {
+      ctrl = `<select name="${f.key}" class="select">${(f.options || []).map(o => {
+        const val = Array.isArray(o) ? o[0] : o, lab = Array.isArray(o) ? o[1] : o;
+        return `<option value="${esc(val)}" ${String(v) === String(val) ? 'selected' : ''}>${esc(lab)}</option>`;
+      }).join('')}</select>`;
+    } else if (f.type === 'textarea') {
+      ctrl = `<textarea name="${f.key}" class="input" rows="${f.rows || 3}" placeholder="${esc(f.placeholder || '')}">${esc(v)}</textarea>`;
+    } else {
+      ctrl = `<input name="${f.key}" class="input" type="${f.type || 'text'}" value="${esc(v)}" placeholder="${esc(f.placeholder || '')}">`;
+    }
+    return `<div class="form-item ${f.full ? 'full' : ''}"><label>${f.label}${f.required ? '<span class="req">*</span>' : ''}</label>${ctrl}${f.hint ? `<span class="hint">${f.hint}</span>` : ''}</div>`;
+  }).join('')}</div>`;
 }
-
-function gateModal(wrap, fn, okSelector) {
-  const ok = wrap.querySelector(okSelector || '[data-ok]');
-  if (!ok) return;
-  const sync = () => { ok.disabled = !fn(wrap); };
-  wrap.addEventListener('input', sync);
-  wrap.addEventListener('change', sync);
-  sync();
+function readForm(scope) {
+  const d = {};
+  scope.querySelectorAll('[name]').forEach(el => { d[el.name] = el.value.trim(); });
+  return d;
 }
-
-function idCell(d) {
-  return `<button class="act id-link" data-act="view" title="查看详情">${esc(d.id)}</button>
-    <button class="act-ico" data-act="copy" title="复制单号" aria-label="复制单号">${icon('copy', 12)}</button>`;
+function checkRequired(scope, fields) {
+  for (const f of fields) {
+    if (!f.required) continue;
+    const el = scope.querySelector(`[name="${f.key}"]`);
+    if (!el || !el.value.trim()) { toast(`请填写「${f.label}」`, 'error'); el && el.focus(); return false; }
+  }
+  return true;
 }
-
-function nodeRoleCode(node) {
-  node = node || '';
-  if (node.indexOf('总经理') > -1) return 'head';
-  if (node.indexOf('部门负责人') > -1) return 'head';
-  if (node.indexOf('财务') > -1) return 'finance';
-  return 'other';
+function filterHTML(fields) {
+  return `<div class="filter">${fields.map(f => {
+    if (f.type === 'ms') {
+      return `<div class="field"><label>${f.label}</label>${msHTML(f.id, f.options, f.width)}</div>`;
+    }
+    const w = f.width ? `style="width:${f.width}px"` : '';
+    const ctrl = f.type === 'input'
+      ? `<input id="${f.id}" class="input" ${w} placeholder="${esc(f.placeholder || '请输入')}">`
+      : `<select id="${f.id}" class="select" ${w}>${(f.options || []).map(o => `<option value="${esc(o[0])}">${esc(o[1])}</option>`).join('')}</select>`;
+    return `<div class="field"><label>${f.label}</label>${ctrl}</div>`;
+  }).join('')}
+  <div class="field filter-actions">
+    <button class="btn btn-primary" data-search>${icon('search', 13)}查询</button>
+    <button class="btn" data-reset>${icon('refresh', 13)}重置</button>
+  </div></div>`;
 }
-
+function msHTML(id, options, width) {
+  return `<div class="ms" id="${id}" data-width="${width || 150}">
+    <div class="ms-btn" data-ms-btn><span class="ms-txt">全部</span>
+      <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+    </div>
+    <div class="ms-panel">
+      ${options.map(o => `<label class="ms-opt"><input type="checkbox" value="${esc(o)}">${esc(o)}</label>`).join('')}
+      <div class="ms-foot"><span data-ms-all>全选</span><span data-ms-clear>清空</span></div>
+    </div>
+  </div>`;
+}
+function initMS(root) {
+  $$('.ms', root).forEach(ms => {
+    const btn = ms.querySelector('[data-ms-btn]');
+    const panel = ms.querySelector('.ms-panel');
+    const txt = ms.querySelector('.ms-txt');
+    const sync = () => {
+      const checked = $$('input:checked', panel).map(i => i.value);
+      txt.textContent = checked.length ? checked.join('、') : '全部';
+      txt.title = txt.textContent;
+    };
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      $$('.ms-panel.open').forEach(p => { if (p !== panel) p.classList.remove('open'); });
+      panel.classList.toggle('open');
+    });
+    panel.addEventListener('click', e => {
+      e.stopPropagation();
+      if (e.target.matches('[data-ms-all]')) { $$('input', panel).forEach(i => { i.checked = true; }); sync(); }
+      if (e.target.matches('[data-ms-clear]')) { $$('input', panel).forEach(i => { i.checked = false; }); sync(); }
+    });
+    panel.addEventListener('change', sync);
+    ms._sync = sync;
+  });
+  document.addEventListener('click', () => $$('.ms-panel.open').forEach(p => p.classList.remove('open')));
+}
+function msValues(root, id) {
+  const ms = root.querySelector('#' + id);
+  return ms ? $$('input:checked', ms).map(i => i.value) : [];
+}
+function msSet(root, id, vals) {
+  const ms = root.querySelector('#' + id);
+  if (!ms) return;
+  $$('input', ms).forEach(i => { i.checked = (vals || []).indexOf(i.value) > -1; });
+  ms._sync && ms._sync();
+}
+function bindFilter(root, onSearch) {
+  const s = root.querySelector('.filter [data-search]');
+  const r = root.querySelector('.filter [data-reset]');
+  if (s) s.addEventListener('click', onSearch);
+  if (r) r.addEventListener('click', () => {
+    root.querySelectorAll('.filter .input').forEach(i => { i.value = ''; });
+    root.querySelectorAll('.filter .select').forEach(sel => { sel.selectedIndex = 0; });
+    $$('.ms', root).forEach(ms => { $$('input', ms).forEach(i => { i.checked = false; }); ms._sync && ms._sync(); });
+    onSearch();
+  });
+}
 function exportCSV(filename, headers, rows) {
   const csv = '\ufeff' + [headers].concat(rows)
     .map(r => r.map(v => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`).join(',')).join('\r\n');
@@ -1583,6 +1268,57 @@ function exportCSV(filename, headers, rows) {
   setTimeout(() => URL.revokeObjectURL(a.href), 800);
 }
 
+/* 手写 SVG 图表 */
+function donutHTML(items) {
+  const total = items.reduce((s, i) => s + i.value, 0) || 1;
+  const R = 52, C = 2 * Math.PI * R;
+  let off = 0;
+  const segs = items.map(it => {
+    const len = C * it.value / total;
+    const s = `<circle cx="80" cy="80" r="${R}" fill="none" stroke="${it.color}" stroke-width="15"
+      stroke-dasharray="${(len - 1.5).toFixed(2)} ${(C - len + 1.5).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 80 80)"><title>${it.label}：${it.value}</title></circle>`;
+    off += len;
+    return s;
+  }).join('');
+  return `<div style="display:flex;align-items:center;gap:18px;padding:10px 14px">
+    <svg viewBox="0 0 160 160" width="150" height="150">
+      <circle cx="80" cy="80" r="${R}" fill="none" stroke="#f1f4f9" stroke-width="15"/>
+      ${segs}
+      <text x="80" y="76" text-anchor="middle" font-size="22" font-weight="600" fill="#303133">${total}</text>
+      <text x="80" y="94" text-anchor="middle" font-size="11" fill="#909399">单据总数</text>
+    </svg>
+    <div style="flex:1;font-size:12px;color:#606b7a">
+      ${items.map(i => `<div style="display:flex;align-items:center;gap:6px;margin-bottom:7px">
+        <span style="width:8px;height:8px;border-radius:2px;background:${i.color};flex:none"></span>
+        <span style="flex:1">${i.label}</span><b style="font-weight:500;color:#303133">${i.value}</b>
+        <span style="color:#a8b0bd;width:34px;text-align:right">${(i.value / total * 100).toFixed(0)}%</span>
+      </div>`).join('')}
+    </div>
+  </div>`;
+}
+function lineChartHTML(labels, values, color) {
+  const W = 720, H = 200, P = { t:16, r:16, b:26, l:40 };
+  const max = Math.max.apply(null, values) * 1.15;
+  const iw = W - P.l - P.r, ih = H - P.t - P.b;
+  const X = i => P.l + iw * i / (labels.length - 1);
+  const Y = v => P.t + ih * (1 - v / max);
+  const pts = values.map((v, i) => [X(i), Y(v)]);
+  const line = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+  const area = `${line} L ${X(values.length - 1)} ${P.t + ih} L ${P.l} ${P.t + ih} Z`;
+  const grid = [0, 1, 2, 3].map(k => {
+    const y = P.t + ih * k / 3;
+    return `<line x1="${P.l}" y1="${y}" x2="${W - P.r}" y2="${y}" stroke="#eef2f7"/>
+      <text x="${P.l - 7}" y="${y + 4}" text-anchor="end" font-size="10" fill="#a8b0bd">${Math.round(max * (1 - k / 3))}</text>`;
+  }).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">
+    <defs><linearGradient id="lgA" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="${color}" stop-opacity=".2"/><stop offset="100%" stop-color="${color}" stop-opacity="0"/></linearGradient></defs>
+    ${grid}<path d="${area}" fill="url(#lgA)"/>
+    <path d="${line}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round"/>
+    ${pts.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="#fff" stroke="${color}" stroke-width="1.8"><title>${labels[i]}：${values[i]}</title></circle>`).join('')}
+    ${labels.map((l, i) => `<text x="${X(i)}" y="${H - 7}" text-anchor="middle" font-size="10" fill="#a8b0bd">${l}</text>`).join('')}
+  </svg>`;
+}
 function timelineHTML(chain) {
   return `<div class="timeline">${chain.map((c, i) => {
     const cls = c.result === '驳回' || c.result === '作废' ? 'rej' : (c.result === '处理中' ? 'cur' : (i === chain.length - 1 && c.result === '处理中' ? 'cur' : 'ok'));
@@ -1594,8 +1330,9 @@ function timelineHTML(chain) {
   }).join('')}</div>`;
 }
 
-/* ================= 6. 首页工作台 ================= */
-
+/* =========================================================================
+   6. 页面：首页工作台
+   ========================================================================= */
 function visibleDocs() {
   const r = curRole();
   if (r.name === '申请人') return DOCS.filter(d => d.applicant === r.user);
@@ -1603,331 +1340,121 @@ function visibleDocs() {
   if (r.name === '仓管') return DOCS.filter(d => d.status === '已入库' || d.status === '归档');
   return DOCS.slice();
 }
-
 function pendingForRole() {
   const role = STATE.role;
   if (role !== 'head' && role !== 'finance') return [];
   return DOCS.filter(d => d.status === '审批中' && d.nodeRole === (role === 'head' ? 'head' : 'finance'));
 }
-
 function myDocs() {
   const r = curRole();
   return DOCS.filter(d => d.applicant === r.user);
 }
 
-function fmtBadge(n) { return n > 99 ? '99+' : String(n); }
-
-function unreadMsgCount() { return MESSAGES.filter(m => !m.read).length; }
-
-function pendingUnread() { return MESSAGES.filter(m => m.type === '待审批' && !m.read).length; }
-
-function ccForRole() { return NOTICES.filter(n => n.to.indexOf(STATE.role) > -1); }
-
-function ccUnreadCount() { return ccForRole().filter(n => !n.read).length; }
-
-function archiveRows() { return DOCS.filter(d => d.status === '已入库'); }
-
-function myStatusCounts() {
-  const map = {};
-  DOC_STATUS.forEach(s => { map[s] = 0; });
-  myDocs().forEach(d => { if (map[d.status] == null) map[d.status] = 0; map[d.status] += 1; });
-  return map;
-}
-
-function goMy(tab) {
-  if (tab) STATE.reviewTab = tab;
-  if (STATE.page === 'my') route();
-  else location.hash = '#/my';
-}
-
-function startNewDoc() {
-  const dirty = STATE.newDraft && !STATE.editingId &&
-    (STATE.newDraft.reason.trim().length > 0 || STATE.newDraft.itemsTouched || STATE.newDraft.files.length > 1);
-  const go = () => {
-    STATE.editingId = null;
-    STATE.newDraft = null;
-    STATE.newStep = 1;
-    if (STATE.page === 'new') route();
-    else location.hash = '#/new';
-  };
-  if (dirty) {
-    confirmAction({
-      title:'放弃未保存的草稿？', danger:true, okText:'放弃并新建',
-      text:'当前有一条尚未保存的申请草稿。',
-      sub:'选择「放弃并新建」将清空已填写内容；如需保留，请先回到新建页点击「保存草稿」。',
-      onOk: go
-    });
-    return;
-  }
-  go();
-}
-
-function exceptionItems() {
-  const vis = visibleDocs().filter(d => d.status !== '作废');
-  const items = [];
-  vis.filter(d => d.status === '审批中' && d.risk === '高').forEach(d =>
-    items.push({ d, title:`${d.id} 高风险单据待审批`, sub:`${d.applicant} · ${d.dept} · ${money(d.amount)}` }));
-  vis.filter(d => d.budgetOver && (d.status === '审批中' || d.status === '已通过')).forEach(d =>
-    items.push({ d, title:`${d.id} 超预算 ${money(d.amount - d.budgetRemain)}`, sub:`价税合计 ${money(d.amount)} · 已追加超预算复核` }));
-  vis.filter(d => d.precheck === 'skip').forEach(d =>
-    items.push({ d, title:`${d.id} AI 预审未执行`, sub:`${d.applicant} · ${d.dept} · 请人工核对风险` }));
-  vis.filter(d => d.budgetPending).forEach(d =>
-    items.push({ d, title:`${d.id} 预算待核`, sub:`预算服务降级期间提交 · 需人工确认` }));
-  const seen = {};
-  return items.filter(x => { if (seen[x.d.id]) return false; seen[x.d.id] = 1; return true; }).slice(0, 3);
-}
-
-function openCcList() {
-  const list = ccForRole();
-  const m = openModal({
-    title:'待我知会', width:720,
-    body: list.length
-      ? `<div class="alert alert-info" style="margin-bottom:8px">${icon('info', 14)}
-          <div>知会节点仅用于同步信息：可查看单据全貌与审批链路，<b>不可通过 / 驳回 / 加签 / 转交</b>。</div></div>
-        <div class="ex-list" style="padding:0">${list.map((n, i) => {
-          const d = DOCS.find(x => x.id === n.doc);
-          return `<div class="ex-item" data-cc="${i}">
-            <span style="width:6px;height:6px;border-radius:50%;background:${n.read ? '#d5dce6' : '#1677ff'};margin-top:6px;flex:none"></span>
-            <div style="min-width:0;flex:1"><div class="ex-title">${n.read ? '' : '<span class="urgent-tag">未读</span>'}${esc(n.note)}</div>
-              <div class="ex-sub">${n.doc} · 知会人 ${esc(n.from)} · ${n.time}${d ? ' · 当前状态 ' + d.status : ''}</div></div>
-          </div>`;
-        }).join('')}</div>`
-      : '<div class="ex-empty">暂无知会消息</div>',
-    footer:'<button class="btn" data-close>关闭</button>'
-  });
-  $$('[data-cc]', m.el).forEach(el => el.addEventListener('click', () => {
-    const n = list[Number(el.dataset.cc)];
-    n.read = true;
-    const d = DOCS.find(x => x.id === n.doc);
-    m.close(); updateUnread();
-    if (STATE.page === 'dashboard') route();
-    if (d) openDocDrawer(d);
-    else toast('关联单据不存在或已删除', 'error');
-  }));
-}
-
-function openArchiveList() {
-  const rows = archiveRows();
-  const m = openModal({
-    title:'待归档单据', width:700,
-    body: rows.length
-      ? `<div class="alert alert-info" style="margin-bottom:8px">${icon('info', 14)}
-          <div>归档后单据进入台账终态，不可再编辑；归档操作写入审计日志。</div></div>
-        <div class="table-wrap" style="border:1px solid #e8edf3;border-radius:3px">
-          <table><thead><tr><th>单据号</th><th>申请人</th><th>部门</th><th class="ta-r">价税合计</th><th>最后更新</th><th class="ta-r">操作</th></tr></thead>
-          <tbody>${rows.map(d => `<tr><td class="mono">${d.id}</td><td>${esc(d.applicant)}</td><td>${esc(d.dept)}</td>
-            <td class="ta-r">${money(d.amount)}</td><td class="muted">${d.updatedAt}</td>
-            <td class="ta-r"><button class="act" data-arch="${d.id}">归档</button></td></tr>`).join('')}</tbody></table>
-        </div>`
-      : '<div class="ex-empty">暂无待归档单据</div>',
-    footer:'<button class="btn" data-close>关闭</button>'
-  });
-  $$('[data-arch]', m.el).forEach(btn => btn.addEventListener('click', () => {
-    const d = DOCS.find(x => x.id === btn.dataset.arch);
-    if (!d || d.status !== '已入库') { toast('单据状态已变更，请刷新后重试', 'error'); return; }
-    d.status = '归档'; d.updatedAt = nowStr(); d.chain = buildChain(d);
-    writeAudit('单据归档', d.id, '已入库单据归档，进入台账终态');
-    toast('已归档 ' + d.id);
-    m.close(); route();
-  }));
-}
-
-function startEditDoc(d) {
-  if (['草稿','驳回','撤回'].indexOf(d.status) === -1) { toast('仅草稿、驳回或撤回单据可编辑', 'error'); return; }
-  STATE.editingId = d.id;
-  STATE.newStep = 1;
-  STATE.newDraft = {
-    category: d.cats[0] || '办公用品', supplier: d.supplier, date: d.createdAt.slice(0, 10),
-    due: d.due || '2026-12-10',
-    reason: d.reason, files: d.attachments.slice(), ack:false, budgetPending: !!d.budgetPending,
-    items: d.items.map(it => ({ name:it.name, spec:it.spec, qty:it.qty, price:it.price, rate:it.rate }))
-  };
-  goApp('my');
-}
-
 function renderDashboard(view) {
   const r = curRole();
+  const isApprover = r.name === '部门负责人' || r.name === '财务';
+  const pend = pendingForRole();
   const mine = myDocs();
   const vis = visibleDocs();
-  const counts = myStatusCounts();
-  const cc = ccForRole();
-  const ccUnread = ccUnreadCount();
-  const exceptions = exceptionItems();
-  const showMine = r.pages.indexOf('my') > -1;
-  const unread = unreadMsgCount();
-  const todos = [];
+  const totalAmt = vis.filter(d => d.status !== '作废').reduce((s, d) => s + d.amount, 0);
+  const overCount = vis.filter(d => d.budgetOver && d.status !== '作废').length;
+  const riskCount = vis.filter(d => d.risk === '高' && (d.status === '审批中' || d.status === '已通过')).length;
+  const unread = MESSAGES.filter(m => !m.read).length;
 
-  if (r.pages.indexOf('approvals') > -1) {
-    const pend = pendingForRole();
-    todos.push({ icon:'check', value:pend.length, label:'待我审批', sub:`高风险 ${pend.filter(d => d.risk === '高').length} 条需优先处理`, badge:pendingUnread(), go:() => { location.hash = '#/approvals'; } });
-  }
-  if (cc.length || ['head','finance','admin'].indexOf(STATE.role) > -1) {
-    todos.push({ icon:'bell', value:cc.length, label:'待我知会', sub:'知会节点仅可查看，不可审批', badge:ccUnread, go:openCcList });
-  }
-  if (r.pages.indexOf('inbound') > -1) {
-    const n = TASKS.filter(t => t.status === '已收货').length;
-    todos.push({ icon:'box', value:n, label:'待我入库', sub:'已收货任务待办理入库', badge:0, go:() => { STATE.inboundTab = '入库登记'; location.hash = '#/inbound'; } });
-  }
-  if (r.pages.indexOf('tasks') > -1) {
-    const n = TASKS.filter(t => t.status === '待下单' || t.status === '已下单').length;
-    todos.push({ icon:'cart', value:n, label:'待执行任务', sub:'含待下单与已下单任务', badge:0, go:() => { location.hash = '#/tasks'; } });
-  }
-  if (STATE.role === 'admin') {
-    todos.push({ icon:'ledger', value:archiveRows().length, label:'待我归档', sub:'已入库单据可归档留痕', badge:0, go:openArchiveList });
-  }
+  const statusData = DOC_STATUS.map(s => ({
+    label:s, value: vis.filter(d => d.status === s).length,
+    color: { 草稿:'#909399', 审批中:'#1677ff', 已通过:'#18a058', 已入库:'#0f8a4b', 归档:'#4b5563', 驳回:'#d03050', 撤回:'#a8b0bd', 作废:'#303133' }[s]
+  }));
 
-  const QUICK = [
-    { id:'new', label:'新建申请', sub:'四步向导起草', icon:'plus' },
-    { id:'ai-upload', label:'AI 识别上传', sub:'发票 / 报价单识别', icon:'spark' },
-    { id:'approvals', label:'待我审批', sub:`${pendingForRole().length} 条待处理`, icon:'check' },
-    { id:'my', label:'我的申请', sub:'五状态集中管理', icon:'doc' },
-    { id:'ledger', label:'单据台账', sub:'九维筛选与导出', icon:'ledger' },
-    { id:'recon', label:'对账视图', sub:'供应商 / 科目 / 月份', icon:'chart' },
-    { id:'ask', label:'自然语言查账', sub:'一句话查询单据', icon:'search' },
-    { id:'tasks', label:'采购任务', sub:'下单与到货跟进', icon:'cart' },
-    { id:'inbound', label:'收货 / 入库', sub:'收货与库存登记', icon:'box' },
-    { id:'perm', label:'角色权限', sub:'六角色能力矩阵', icon:'shield' },
-    { id:'flow', label:'审批流配置', sub:'节点增删与排序', icon:'flow' },
-    { id:'config-role', label:'角色人员', sub:'绑定与重复检测', icon:'user' },
-    { id:'accounts', label:'账号管理', sub:'账号增删改查', icon:'user' },
-    { id:'audit', label:'审计日志', sub:'导出与变更留痕', icon:'time' },
-    { id:'messages', label:'消息中心', sub:`${unread} 条未读`, icon:'bell' }
-  ];
-  const quick = QUICK.filter(q => (q.id === 'new' || q.id === 'ai-upload') && r.pages.indexOf(q.id) > -1);
-
-  const msgSorted = MESSAGES.slice().sort((a, b) =>
-    (b.urgent ? 1 : 0) - (a.urgent ? 1 : 0) || b.time.localeCompare(a.time)).slice(0, 5);
-
-  const recent = (showMine ? mine : vis).slice().sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
-
-  const chipMeta = {
-    草稿:['草稿待提交','#909399'], 审批中:['审批中','#1677ff'], 已通过:['已通过','#18a058'],
-    已入库:['已入库','#18a058'], 归档:['归档','#909399'], 驳回:['驳回待修改','#d03050'],
-    撤回:['撤回','#a8b0bd'], 作废:['作废','#909399']
-  };
   view.innerHTML = `
-    ${todos.length ? `<div class="todo-grid" style="grid-template-columns:repeat(${Math.min(todos.length, 4)},minmax(0,1fr))">
-      ${todos.map((t, i) => `<div class="todo ${t.value ? '' : 'zero'}" data-todo="${i}">
-        <div class="ti">${icon(t.icon, 15)}</div>
-        <div style="min-width:0">
-          <div class="tv">${t.value}${t.badge ? `<span class="mini-badge" title="未读">${fmtBadge(t.badge)}</span>` : ''}<small>条</small></div>
-          <div class="tl">${t.label}</div>
-          <div class="ts">${t.sub}</div>
-        </div>
-      </div>`).join('')}
-    </div>` : ''}
+    <div class="metrics">
+      <div class="metric ${pend.length ? 'warn' : ''}">
+        <div class="k">${isApprover ? '待我审批' : (r.name === '申请人' ? '我的待提交' : (r.name === '采购员（执行）' ? '待执行任务' : '待入库任务'))}</div>
+        <div class="v">${isApprover ? pend.length
+          : r.name === '申请人' ? DOCS.filter(d => d.applicant === r.user && (d.status === '草稿' || d.status === '驳回')).length
+          : r.name === '采购员（执行）' ? TASKS.filter(t => t.status === '待下单' || t.status === '已下单').length
+          : TASKS.filter(t => t.status === '已收货').length}<small>条</small></div>
+        <div class="d">${isApprover ? '高风险 ' + pend.filter(d => d.risk === '高').length + ' 条需优先处理'
+          : r.name === '申请人' ? '含草稿与驳回待修改'
+          : r.name === '采购员（执行）' ? '含待下单与已下单任务' : '已收货待办理入库'}</div>
+      </div>
+      <div class="metric"><div class="k">我的单据</div><div class="v">${mine.length}<small>条</small></div>
+        <div class="d">本月新增 <b>${mine.filter(d => d.createdAt.slice(0, 7) === '2026-11').length}</b> 条</div></div>
+      <div class="metric"><div class="k">可见采购金额</div><div class="v">${money(totalAmt)}</div>
+        <div class="d">不含作废单据 · 共 ${vis.length} 条</div></div>
+      <div class="metric"><div class="k">异常提示</div><div class="v">${overCount + riskCount}<small>项</small></div>
+        <div class="d">超预算 <b>${overCount}</b> · 高风险 <b>${riskCount}</b></div></div>
+    </div>
+    <div class="alert alert-warn" style="margin-bottom:10px">
+      ${icon('info', 14)}
+      <div>预算服务于 11-30 22:00 起降级，期间提交的单据标记「预算待核」，请审批节点人工确认，财务在月末对账时复核。
+        <span class="link" id="dash-rollcall">查看异常单据</span></div>
+    </div>
     <div class="wb-grid">
-      <div>
-        ${showMine ? `<div class="card">
-          <div class="card-hd"><h3>我的单据</h3></div>
-          <div class="status-chips">
-            ${DOC_STATUS.map(s => `<div class="status-chip ${s === '驳回' && counts[s] ? 'alert' : ''} ${s === '审批中' && counts[s] ? 'active' : ''}" data-status="${s}" title="查看「${s}」单据">
-              <div class="n" style="color:${chipMeta[s][1]}">${counts[s] || 0}${s === '驳回' && counts[s] ? '<span class="dot-red"></span>' : ''}</div>
-              <div class="l">${chipMeta[s][0]}</div></div>`).join('')}
-          </div>
-        </div>` : ''}
-        <div class="card" style="margin-top:10px">
-          <div class="card-hd"><h3>${showMine ? '我的最近单据' : '最近可见单据'}</h3>
-            <div class="extra">${showMine ? '<span style="cursor:pointer;color:#1677ff" id="dash-more">查看全部 →</span>' : '按最后更新倒序'}</div></div>
-          <div id="dash-my"></div>
+      <div class="card">
+        <div class="card-hd"><h3>我的单据（最近 5 条）</h3>
+          <div class="extra"><span style="cursor:pointer;color:#1677ff" id="dash-more">查看全部 →</span></div></div>
+        <div id="dash-my"></div>
+      </div>
+      <div class="card">
+        <div class="card-hd"><h3>单据状态分布</h3><div class="extra">可见范围 · ${vis.length} 条</div></div>
+        ${donutHTML(statusData)}
+      </div>
+    </div>
+    <div class="wb-grid3">
+      <div class="card">
+        <div class="card-hd"><h3>快捷入口</h3></div>
+        <div class="quick">
+          ${can('新建申请') ? `<a data-go="new"><span class="qi">${icon('plus', 14)}</span><span>新建申请<span class="qs">品类模板快速起草</span></span></a>` : ''}
+          ${(STATE.role === 'head' || STATE.role === 'finance') ? `<a data-go="approvals"><span class="qi">${icon('check', 14)}</span><span>待我审批<span class="qs">${pend.length} 条待处理</span></span></a>` : ''}
+          <a data-go="ledger"><span class="qi">${icon('ledger', 14)}</span><span>单据台账<span class="qs">九维筛选与导出</span></span></a>
+          <a data-go="messages"><span class="qi">${icon('bell', 14)}</span><span>消息中心<span class="qs">${unread} 条未读</span></span></a>
         </div>
       </div>
-      <div>
-        <div class="card">
-          <div class="card-hd"><h3>异常清单</h3><div class="extra">风险优先 · 最多 3 条</div></div>
-          ${exceptions.length
-            ? `<div class="ex-list">${exceptions.map((x, i) => `<div class="ex-item" data-ex="${i}">
-                <span style="color:#d03050;display:flex;margin-top:1px">${icon('info', 14)}</span>
-                <div style="min-width:0"><div class="ex-title">${esc(x.title)}</div><div class="ex-sub">${esc(x.sub)}</div></div>
-              </div>`).join('')}</div>`
-            : emptyHTML({ icon:'check', title:'暂无异常', desc:'当前可见单据状态正常，无高风险、超预算或待核事项' }, 'ex-empty')}
+      <div class="card">
+        <div class="card-hd"><h3>消息概览</h3><div class="extra" style="color:#1677ff;cursor:pointer" id="dash-msg">全部 →</div></div>
+        <div style="padding:10px 14px">
+          ${MESSAGES.slice(0, 4).map(m => `<div style="display:flex;gap:7px;padding:6px 0;border-bottom:1px dashed #eef2f7;font-size:12px">
+            <span style="width:5px;height:5px;border-radius:50%;background:${m.read ? '#d5dce6' : '#d03050'};margin-top:6px;flex:none"></span>
+            <div style="min-width:0"><div class="ellipsis" style="max-width:100%">${esc(m.title)}</div>
+            <div class="muted" style="font-size:11px">${m.time}</div></div></div>`).join('')}
         </div>
-        <div class="card" style="margin-top:10px">
-          <div class="card-hd"><h3>快捷入口</h3><div class="extra">高频操作</div></div>
-          <div class="quick quick-hero">
-            ${quick.map(q => `<a data-go="${q.id}"><span class="qi">${icon(q.icon, 16)}</span><span>${q.label}<span class="qs">${q.sub}</span></span></a>`).join('')}
-          </div>
-        </div>
-        <div class="card" style="margin-top:10px">
-          <div class="card-hd"><h3>消息概览</h3>
-            <div class="extra"><span style="color:#1677ff;cursor:pointer" id="dash-msg">全部 →</span></div></div>
-          <div style="padding:4px 14px 10px">
-            ${!msgSorted.length ? emptyHTML({ icon:'bell', title:'暂无消息', desc:'审批、驳回与预警消息会在这里汇总' }, 'ex-empty') : ''}
-            ${msgSorted.map((m, i) => `<div class="ex-item" data-msg="${i}">
-              <span style="width:6px;height:6px;border-radius:50%;background:${m.read ? '#d5dce6' : '#1677ff'};margin-top:6px;flex:none"></span>
-              <div style="min-width:0;flex:1"><div class="ex-title">${m.urgent ? '<span class="urgent-tag">催办</span>' : ''}${esc(m.title)}</div>
-                <div class="ex-sub">${esc(m.type)} · ${m.time}</div></div>
-              <span style="color:#1677ff;font-size:11px;flex:none">去处理</span>
-            </div>`).join('')}
-          </div>
-        </div>
+      </div>
+      <div class="card">
+        <div class="card-hd"><h3>近 7 日提单趋势</h3><div class="extra">单位：单</div></div>
+        <div style="padding:8px 10px 0">${lineChartHTML(['11-25','11-26','11-27','11-28','11-29','11-30','12-01'], [6,9,7,11,8,5,4], '#1677ff')}</div>
       </div>
     </div>`;
 
   new DataTable($('#dash-my'), {
-    rowKey:'id', rows: recent.slice(0, 5), pageSize: 5,
-    empty: {
-      title: showMine ? '还没有单据' : '暂无可见单据',
-      desc: showMine ? '新建申请后会在这里显示最近单据，也可先保存草稿' : '当前角色数据范围内还没有单据',
-      action: showMine ? { label:'新建申请', onClick:startNewDoc } : null
-    },
+    rowKey:'id', rows: (mine.length ? mine : DOCS).slice(0, 5), pageSize: 5,
     columns: [
-      { key:'id', label:'单据号', width:150, render:d => idCell(d) },
+      { key:'id', label:'单据号', width:130, render:d => `<span class="mono">${d.id}</span>` },
       { key:'status', label:'状态', width:74, render:d => statusTag(d.status) },
-      { key:'amount', label:'价税合计', width:110, align:'right', num:true, render:d => money(d.amount) },
+      { key:'amount', label:'价税合计', width:110, align:'right', render:d => money(d.amount) },
       { key:'node', label:'当前节点', width:120, render:d => d.status === '审批中' ? `<span style="color:#1677ff">${esc(d.node)}</span>` : '<span class="muted">—</span>' },
       { key:'updatedAt', label:'最后更新', width:128, render:d => `<span class="muted">${d.updatedAt}</span>` }
     ],
-    actions: d => {
-      if (d.status === '草稿') return '<button class="act" data-act="edit">继续编辑</button>';
-      if (d.status === '驳回' || d.status === '撤回') return '<button class="act" data-act="edit">去修改</button>';
-      if (d.status === '审批中') return '<button class="act danger" data-act="withdraw">撤回</button>';
-      return '<button class="act" data-act="view">查看</button>';
-    },
-    onAction(act, d) {
-      if (act === 'view') openDocDrawer(d);
-      else if (act === 'copy') copyText(d.id);
-      else if (act === 'edit') startEditDoc(d);
-      else if (act === 'withdraw') {
-        confirmAction({
-          title:'撤回申请', danger:true, okText:'确认撤回',
-          text:`确认撤回「${d.id}」？`,
-          sub:'撤回后单据回到可编辑态，重新提交将生成新版本。',
-          onOk() {
-            d.status = '撤回'; d.updatedAt = nowStr(); d.chain = buildChain(d);
-            d.node = '—'; d.approver = '—'; d.nodeRole = null;
-            writeAudit('撤回申请', d.id, '申请人在首页撤回');
-            toast('已撤回，可前往我的申请修改');
-            route();
-          }
-        });
-      }
-    },
     onRowClick: d => openDocDrawer(d)
   });
 
-  $$('[data-todo]', view).forEach(el => el.addEventListener('click', () => todos[Number(el.dataset.todo)].go()));
-  $$('[data-status]', view).forEach(el => el.addEventListener('click', () => goMy(el.dataset.status)));
-  $$('[data-ex]', view).forEach(el => el.addEventListener('click', () => openDocDrawer(exceptions[Number(el.dataset.ex)].d)));
-  $$('[data-go]', view).forEach(el => el.addEventListener('click', () => {
-    if (el.dataset.go === 'new') startNewDoc();
-    else location.hash = '#/' + el.dataset.go;
-  }));
-  $$('[data-msg]', view).forEach(el => el.addEventListener('click', () => {
-    const m = msgSorted[Number(el.dataset.msg)];
-    m.read = true; updateUnread();
-    const d = m.doc ? DOCS.find(x => x.id === m.doc) : null;
-    if (d) openDocDrawer(d); else { location.hash = '#/messages'; }
-  }));
-  const more = $('#dash-more');
-  if (more) more.addEventListener('click', () => { location.hash = '#/my'; });
+  $$('[data-go]', view).forEach(el => el.addEventListener('click', () => { location.hash = '#/' + el.dataset.go; }));
+  $('#dash-more').addEventListener('click', () => { location.hash = '#/my'; });
   $('#dash-msg').addEventListener('click', () => { location.hash = '#/messages'; });
+  $('#dash-rollcall').addEventListener('click', () => {
+    if (curRole().pages.indexOf('ledger') > -1) { location.hash = '#/ledger'; }
+    else toast('当前角色无台账查看权限，请联系财务或管理员', 'warn');
+  });
 }
 ROUTES.dashboard = {
   group:'工作台', title:'首页工作台',
+  desc:'待办摘要、状态分布与异常提示（数据随角色范围变化）',
   render: renderDashboard
 };
 
+/* =========================================================================
+   7. 页面：我的申请
+   ========================================================================= */
 function copyText(text) {
   try {
     const ta = document.createElement('textarea');
@@ -1938,22 +1465,427 @@ function copyText(text) {
   } catch (e) { toast('复制失败，请手动选择单号', 'error'); }
 }
 
-function openAttachmentPreview(name) {
-  const isImg = /\.(jpe?g|png)$/i.test(name);
-  const isPdf = /\.pdf$/i.test(name);
-  openModal({
-    title:'附件预览 · ' + name, width:640,
-    body:`<div style="height:360px;border:1px solid #e8edf3;border-radius:4px;background:#fbfcfe;display:grid;place-items:center;text-align:center;color:#7d8ca1">
-      <div>${icon(isImg ? 'eye' : 'doc', 34)}
-        <div style="font-size:13px;color:#4b5b70;margin-top:10px">${isPdf ? 'PDF 文档预览区' : isImg ? '图片预览区' : '表格内容预览区'}</div>
-        <div style="font-size:11px;margin-top:5px">演示环境不加载真实文件，正式环境按权限在线预览或下载</div></div></div>
-      <div class="tool-hint" style="margin-top:8px">预览权限：申请人、当前审批人与财务可查看；下载行为写入审计日志。</div>`,
-    footer:'<button class="btn" data-close>关闭</button>'
+function renderMy(view) {
+  const tabs = [
+    { key:'全部', label:'全部' }, { key:'草稿', label:'草稿' }, { key:'审批中', label:'审批中' },
+    { key:'已通过', label:'已通过' }, { key:'驳回', label:'驳回' }, { key:'撤回', label:'撤回' }
+  ];
+  const tab = STATE.reviewTab;
+  view.innerHTML = `
+    <div class="card mb12">
+      <div class="tabs">
+        ${tabs.map(t => `<div class="tab ${t.key === tab ? 'active' : ''}" data-tab="${t.key}">${t.label}
+          <span class="cnt">${t.key === '全部' ? myDocs().length : myDocs().filter(d => d.status === t.key).length}</span></div>`).join('')}
+      </div>
+      <div class="toolbar">
+        <button class="btn btn-primary" id="my-new">${icon('plus', 13)}新建申请</button>
+        <span class="tool-hint" id="my-count"></span>
+        <span class="spacer"></span>
+        <button class="btn btn-ghost" id="my-refresh">${icon('refresh', 13)}刷新</button>
+      </div>
+      <div id="my-tbl"></div>
+    </div>`;
+
+  let rows = myDocs().slice();
+  if (tab !== '全部') rows = rows.filter(d => d.status === tab);
+
+  const table = new DataTable($('#my-tbl'), {
+    rowKey:'id', rows, pageSize: 10,
+    columns: [
+      { key:'id', label:'单据号', width:132, render:d => `<span class="mono">${d.id}</span>` },
+      { key:'status', label:'状态', width:76, render:d => statusTag(d.status) },
+      { key:'cats', label:'品类', width:120, render:d => `<span class="ellipsis" style="max-width:110px">${d.cats.join(' / ')}</span>` },
+      { key:'supplier', label:'供应商', width:120, render:d => esc(d.supplier) },
+      { key:'amount', label:'价税合计', width:120, align:'right', render:d => amountHTML(d) },
+      { key:'node', label:'当前节点 / 审批人', width:150,
+        render:d => d.status === '审批中' ? `${esc(d.node)}<span class="cell-sub">${esc(d.approver)}</span>` : '<span class="muted">—</span>' },
+      { key:'updatedAt', label:'最后更新', width:130, render:d => `<span class="muted">${d.updatedAt}</span>` },
+      { key:'risk', label:'AI 风险', width:88, render:d => d.precheck === 'skip' ? '<span class="tag tag-gray">预审未执行</span>' : riskMark(d.risk) }
+    ],
+    actions: d => {
+      const acts = ['<button class="act" data-act="view">查看</button>'];
+      if (d.status === '草稿') acts.push('<button class="act" data-act="edit">编辑</button>', '<button class="act" data-act="submit">提交</button>');
+      if (d.status === '驳回') acts.push('<button class="act" data-act="edit">修改</button>');
+      if (d.status === '审批中') acts.push('<button class="act danger" data-act="withdraw">撤回</button>');
+      acts.push('<button class="act" data-act="copy">复制单号</button>');
+      return acts.join('');
+    },
+    onAction(act, d) {
+      if (act === 'view') openDocDrawer(d);
+      else if (act === 'copy') copyText(d.id);
+      else if (act === 'edit') { toast('进入编辑态：' + d.id + '（演示复用新建向导）', 'warn'); location.hash = '#/new'; }
+      else if (act === 'submit') {
+        confirmAction({
+          title:'提交审批', okText:'确认提交',
+          text:`确认提交「${d.id}」进入审批流程？`,
+          sub:`价税合计 ${money(d.amount)} · 审批路径：${previewPath(d.amount, d.budgetOver).join(' → ')}`,
+          onOk() {
+            d.status = '审批中'; d.pendingStep = 0; d.updatedAt = nowStr();
+            d.chain = buildChain(d);
+            const last = d.chain[d.chain.length - 1];
+            d.node = last.node; d.approver = last.who;
+            d.nodeRole = last.node.indexOf('部门负责人') > -1 ? 'head' : 'finance';
+            toast('已提交，等待部门负责人审批');
+            route();
+          }
+        });
+      } else if (act === 'withdraw') {
+        const approved = d.chain.filter(c => c.result === '通过').length;
+        if (approved > 1) { toast('单据已有已通过节点，不可撤回', 'error'); return; }
+        confirmAction({
+          title:'撤回申请', danger:true, okText:'确认撤回',
+          text:`确认撤回「${d.id}」？`, sub:'撤回后回到可编辑状态；重新提交将生成新版本，台账中仍保留记录。',
+          onOk() {
+            d.status = '撤回'; d.updatedAt = nowStr();
+            d.chain = buildChain(d); d.node = '—'; d.approver = '—';
+            toast('已撤回，可修改后重新提交');
+            route();
+          }
+        });
+      }
+    }
   });
+
+  $('#my-count').innerHTML = `共 <b>${rows.length}</b> 条 · ${tab === '全部' ? '全部状态' : tab}`;
+  $('#my-new').addEventListener('click', () => { location.hash = '#/new'; });
+  $('#my-refresh').addEventListener('click', () => { toast('已刷新我的申请'); route(); });
+  $$('.tab', view).forEach(t => t.addEventListener('click', () => {
+    STATE.reviewTab = t.dataset.tab; route();
+  }));
+}
+ROUTES.my = {
+  group:'采购申请', title:'我的申请',
+  desc:'按状态分页签管理本人单据，支持编辑、提交、撤回与单号复制',
+  render: renderMy
+};
+
+/* =========================================================================
+   8. 页面：新建申请（四步向导 + 金额联动 + 预算校验）
+   ========================================================================= */
+function newDraftDefault() {
+  return {
+    category:'办公用品', supplier:'上海晨光文具', date:'2026-12-01', reason:'',
+    files:['办公用品需求清单.xlsx'], ack:false, budgetPending:false,
+    items:[{ name:'A4复印纸', spec:'70g 500张/包', qty:10, price:23.5, rate:13 }]
+  };
+}
+function draftTotals(d) {
+  const amount = d.items.reduce((s, it) => s + (Number(it.qty) || 0) * (Number(it.price) || 0), 0);
+  const tax = d.items.reduce((s, it) => {
+    const line = (Number(it.qty) || 0) * (Number(it.price) || 0);
+    return s + line - line / (1 + (Number(it.rate) || 0) / 100);
+  }, 0);
+  return { amount, tax };
+}
+function budgetState(d) {
+  const b = BUDGETS[curRole().dept] || BUDGETS['行政部'];
+  const { amount } = draftTotals(d);
+  const remain = b.total - b.used;
+  const over = Math.max(0, amount - remain);
+  const rate = remain > 0 ? over / remain : 1;
+  return { b, amount, remain, over, rate, blocked: over > 0 && rate > 0.1 };
 }
 
-/* ================= 7. 单据详情 ================= */
+function renderNew(view) {
+  if (!STATE.newDraft) STATE.newDraft = newDraftDefault();
+  const d = STATE.newDraft;
+  const step = STATE.newStep;
+  const total = draftTotals(d);
+  const bs = budgetState(d);
 
+  const steps = [
+    ['基础信息', '品类模板、供应商、事由与附件'],
+    ['明细录入', '品名、数量、单价与价税合计'],
+    ['预算校验', '额度占用与三档结论'],
+    ['提交确认', '重复检测与审批路径预告']
+  ];
+
+  view.innerHTML = `
+    <div class="steps">
+      ${steps.map((s, i) => {
+        const n = i + 1;
+        const cls = n === step ? 'on' : (n < step ? 'done' : '');
+        return `<div class="step ${cls}"><div class="sn">${n < step ? '✓' : n}</div>
+          <div><div class="st">${s[0]}</div></div></div>
+          ${i < steps.length - 1 ? `<div class="step-line ${n < step ? 'done' : ''}"></div>` : ''}`;
+      }).join('')}
+    </div>
+    <div class="card mb12" id="step-body"></div>
+    <div style="display:flex;justify-content:flex-end;gap:8px">
+      ${step > 1 ? '<button class="btn" id="step-prev">上一步</button>' : '<button class="btn" id="step-cancel">取消</button>'}
+      ${step < 4 ? `<button class="btn btn-primary" id="step-next" ${(step === 3 && (bs.blocked || (bs.over > 0 && !d.ack))) ? 'disabled' : ''}>下一步</button>`
+        : `<button class="btn btn-primary" id="step-submit" ${(bs.blocked || (bs.over > 0 && !d.ack)) ? 'disabled' : ''}>提交申请</button>`}
+    </div>`;
+
+  const body = $('#step-body');
+
+  if (step === 1) {
+    body.innerHTML = `<div class="form-card">
+      <div class="sec-title">基础信息<span class="extra">申请人：${curRole().user} · ${curRole().dept}</span></div>
+      <div class="form-grid">
+        <div class="form-item"><label>品类模板<span class="req">*</span></label>
+          <select class="select" data-f="category">${CATS.map(c => `<option ${c === d.category ? 'selected' : ''}>${c}</option>`).join('')}</select>
+          <span class="hint">选择模板后可在下一步调整明细</span></div>
+        <div class="form-item"><label>供应商<span class="req">*</span></label>
+          <select class="select" data-f="supplier">${SUPPLIERS.map(s => `<option ${s === d.supplier ? 'selected' : ''}>${s}</option>`).join('')}</select>
+          <span class="hint">仅展示入围供应商；如需新增请联系采购员</span></div>
+        <div class="form-item"><label>申请日期<span class="req">*</span></label>
+          <input class="input" type="date" value="${d.date}" data-f="date"></div>
+        <div class="form-item"><label>预计到货</label><input class="input" type="date" value="2026-12-10" disabled></div>
+        <div class="form-item full"><label>申请事由<span class="req">*</span></label>
+          <textarea class="textarea input" rows="3" data-f="reason" placeholder="请说明采购用途、使用场景与必要性，便于审批人快速判断">${esc(d.reason)}</textarea></div>
+        <div class="form-item full"><label>附件</label>
+          <div class="upload" id="upload-box">${icon('upload', 14)} 点击上传报价单、需求清单等附件（演示环境不真实上传）</div>
+          <div class="file-list" id="file-list">${d.files.map(f => `<span class="file-chip">${esc(f)}<b data-del-file="${esc(f)}">×</b></span>`).join('')}</div>
+        </div>
+      </div>
+    </div>`;
+    body.querySelectorAll('[data-f]').forEach(el => {
+      el.addEventListener('input', () => { d[el.dataset.f] = el.value; if (el.dataset.f === 'reason') d.reasonOK = el.value.trim().length > 0; });
+      el.addEventListener('change', () => { d[el.dataset.f] = el.value; });
+    });
+    $('#upload-box').addEventListener('click', () => {
+      const name = '报价单-' + Math.floor(Math.random() * 90 + 10) + '.pdf';
+      d.files.push(name);
+      $('#file-list').innerHTML = d.files.map(f => `<span class="file-chip">${esc(f)}<b data-del-file="${esc(f)}">×</b></span>`).join('');
+      bindFileDel();
+      toast('附件已添加（演示）');
+    });
+    const bindFileDel = () => {
+      $$('[data-del-file]', body).forEach(b => b.onclick = () => {
+        d.files = d.files.filter(f => f !== b.dataset.delFile);
+        b.parentElement.remove();
+      });
+    };
+    bindFileDel();
+
+  } else if (step === 2) {
+    body.innerHTML = `
+      <div class="card-hd"><h3>采购明细</h3><div class="extra">金额自动计算：数量 × 含税单价</div></div>
+      <div class="table-wrap">
+        <table class="detail-table">
+          <thead><tr>
+            <th style="width:36px">#</th><th style="width:190px">品名</th><th style="width:160px">规格型号</th>
+            <th style="width:90px">数量</th><th style="width:110px">单价（含税）</th>
+            <th style="width:90px">税率</th><th style="width:120px" class="ta-r">价税合计</th><th style="width:56px" class="ta-r">操作</th>
+          </tr></thead>
+          <tbody id="detail-body">
+            ${d.items.map((it, i) => `<tr data-idx="${i}">
+              <td class="muted">${i + 1}</td>
+              <td><input class="input" data-f="name" value="${esc(it.name)}"></td>
+              <td><input class="input" data-f="spec" value="${esc(it.spec)}"></td>
+              <td><input class="input" type="number" min="1" data-f="qty" value="${it.qty}"></td>
+              <td><input class="input" type="number" min="0" step="0.01" data-f="price" value="${it.price}"></td>
+              <td><select class="select" data-f="rate" style="height:26px;width:100%">${[13,9,6,3,0].map(r => `<option value="${r}" ${Number(it.rate) === r ? 'selected' : ''}>${r}%</option>`).join('')}</select></td>
+              <td class="ta-r line-total">${money((it.qty || 0) * (it.price || 0))}</td>
+              <td class="ta-r"><button class="act danger" data-del-row="${i}">删除</button></td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+      <div class="detail-foot">
+        <button class="btn btn-sm" id="add-row">${icon('plus', 12)}新增一行</button>
+        <span class="muted">税率默认 13%，可按品类调整</span>
+        <div class="tf">
+          <span>合计税额 <b id="sum-tax">${money(total.tax)}</b></span>
+          <span>价税合计 <b id="sum-amount" style="color:#1677ff">${money(total.amount)}</b></span>
+        </div>
+      </div>
+      <div style="padding:9px 14px;background:#fbfcfe;border-top:1px solid #f0f3f7;font-size:12px;color:#606b7a">
+        预算占用：本次 ${money(total.amount)} / 部门剩余 ${money(bs.remain)}
+        ${bs.over > 0 ? `<span style="color:#b26a00"> · 超出 ${money(bs.over)}</span>` : ' · 未超预算'}
+      </div>`;
+
+    const recalc = () => {
+      d.items.forEach((it, i) => {
+        const tr = body.querySelector(`tr[data-idx="${i}"]`);
+        if (tr) tr.querySelector('.line-total').textContent = money((Number(it.qty) || 0) * (Number(it.price) || 0));
+      });
+      const t = draftTotals(d);
+      $('#sum-amount').textContent = money(t.amount);
+      $('#sum-tax').textContent = money(t.tax);
+    };
+    body.querySelectorAll('tr[data-idx]').forEach(tr => {
+      const idx = Number(tr.dataset.idx);
+      tr.querySelectorAll('[data-f]').forEach(el => {
+        const handler = () => {
+          const f = el.dataset.f;
+          d.items[idx][f] = (f === 'qty' || f === 'price' || f === 'rate') ? Number(el.value) : el.value;
+          recalc();
+        };
+        el.addEventListener('input', handler);
+        el.addEventListener('change', handler);
+      });
+    });
+    $('#add-row').addEventListener('click', () => {
+      d.items.push({ name:'', spec:'', qty:1, price:0, rate:13 });
+      renderNew(view);
+    });
+    body.querySelectorAll('[data-del-row]').forEach(btn => btn.addEventListener('click', () => {
+      if (d.items.length === 1) { toast('至少保留一行明细', 'warn'); return; }
+      d.items.splice(Number(btn.dataset.delRow), 1);
+      renderNew(view);
+    }));
+
+  } else if (step === 3) {
+    const warn = bs.over > 0 && !bs.blocked;
+    body.innerHTML = `
+      <div class="form-card">
+        <div class="sec-title">预算校验<span class="extra">部门：${curRole().dept} · 预算接口 ${d.budgetPending ? '不可用（降级）' : '正常'}</span></div>
+        <div class="budget-grid">
+          <div class="budget-item"><div class="bl">预算额度</div><div class="bv">${money(bs.b.total)}</div></div>
+          <div class="budget-item"><div class="bl">已占用</div><div class="bv">${money(bs.b.used)}</div></div>
+          <div class="budget-item"><div class="bl">本次申请</div><div class="bv" style="color:#1677ff">${money(bs.amount)}</div></div>
+          <div class="budget-item"><div class="bl">剩余额度</div><div class="bv" style="color:${bs.remain - bs.amount < 0 ? '#d03050' : '#18a058'}">${money(bs.remain - bs.amount)}</div></div>
+        </div>
+        <div class="dim"><div class="row"><span>预算占用比</span><b>${((bs.b.used + bs.amount) / bs.b.total * 100).toFixed(1)}%</b></div>
+          <div class="bar ${bs.blocked ? 'o' : (warn ? 'o' : 'g')}"><i style="width:${Math.min(100, (bs.b.used + bs.amount) / bs.b.total * 100)}%"></i></div></div>
+        ${d.budgetPending
+          ? `<div class="verdict warn">${icon('info', 16)}<div><div class="vt">预算待核（预算服务降级）</div>
+              接口暂不可用，允许提交并打「预算待核」标识，由审批节点人工确认、财务对账复核。</div></div>
+             <label class="switch on" style="margin-top:10px" id="degrade-switch"><i></i>模拟预算服务不可用</label>`
+          : bs.blocked
+            ? `<div class="verdict bad">${icon('info', 16)}<div><div class="vt">超支 ${money(bs.over)}（${(bs.rate * 100).toFixed(1)}%），超过 10%，阻断提交</div>
+                未生成单号。请调整路径：减少采购数量、更换品类或低配型号，或联系预算管理员追加额度。</div></div>
+               <label class="switch" style="margin-top:10px" id="degrade-switch"><i></i>模拟预算服务不可用</label>`
+            : warn
+              ? `<div class="verdict warn">${icon('info', 16)}<div><div class="vt">超支 ${money(bs.over)}（${(bs.rate * 100).toFixed(1)}%），未超过 10%，可放行</div>
+                  提交后单据标记「超预算」，并追加财务负责人「超预算复核」节点（不重复追加财务节点）。</div></div>
+                 <label style="display:flex;align-items:flex-start;gap:6px;margin-top:10px;font-size:12px;color:#606b7a">
+                   <input type="checkbox" class="chk" id="over-ack" ${d.ack ? 'checked' : ''} style="margin-top:2px">
+                   我已知晓超预算原因，并承诺在验收后配合财务复核</label>
+                 <label class="switch" style="margin-top:8px" id="degrade-switch"><i></i>模拟预算服务不可用</label>`
+              : `<div class="verdict ok">${icon('check', 16)}<div><div class="vt">预算充足，可正常提交</div>
+                  占用后部门剩余 ${money(bs.remain - bs.amount)}，按金额分档走标准审批链路。</div></div>
+                 <label class="switch" style="margin-top:10px" id="degrade-switch"><i></i>模拟预算服务不可用</label>`}
+        <div class="alert alert-info" style="margin:12px 0 0">
+          ${icon('info', 14)}<div>三档规则：未超支 → 通过；超支 ≤ 10% → 放行并标识；超支 &gt; 10% → 阻断提交且不生成单号。</div>
+        </div>
+      </div>`;
+    const ack = $('#over-ack');
+    if (ack) ack.addEventListener('change', () => { d.ack = ack.checked; renderNew(view); });
+    $('#degrade-switch').addEventListener('click', e => {
+      e.preventDefault();
+      d.budgetPending = !d.budgetPending;
+      toast(d.budgetPending ? '已模拟预算服务不可用' : '预算服务已恢复正常', 'warn');
+      renderNew(view);
+    });
+
+  } else {
+    body.innerHTML = `
+      <div class="form-card">
+        <div class="sec-title">提交确认</div>
+        <dl class="desc">
+          <dt>申请人 / 部门</dt><dd>${curRole().user} · ${curRole().dept}</dd>
+          <dt>品类 / 供应商</dt><dd>${esc(d.category)} · ${esc(d.supplier)}</dd>
+          <dt>申请日期</dt><dd>${d.date}</dd>
+          <dt>申请事由</dt><dd>${esc(d.reason || '（未填写事由）')}</dd>
+          <dt>明细条数</dt><dd>${d.items.length} 行</dd>
+          <dt>价税合计 / 税额</dt><dd><b style="color:#1677ff">${money(total.amount)}</b> / ${money(total.tax)}</dd>
+          <dt>预算结论</dt><dd>${bs.blocked ? '<span class="tag tag-red">超支阻断</span>' : (bs.over > 0 ? '<span class="tag tag-orange">超预算放行</span>' : '<span class="tag tag-green">预算充足</span>')}
+            ${d.budgetPending ? '<span class="tag tag-orange" style="margin-left:4px">预算待核</span>' : ''}</dd>
+          <dt>审批路径预告</dt><dd>${previewPath(total.amount, bs.over > 0).join(' → ')}</dd>
+          <dt>附件</dt><dd>${d.files.length ? d.files.map(esc).join('、') : '无'}</dd>
+        </dl>
+        <div class="alert alert-info" style="margin-top:12px">
+          ${icon('info', 14)}<div>提交后生成单号并进入「审批中」，撤回需无已通过节点；驳回后可修改并重新提交，系统保留版本记录。</div>
+        </div>
+      </div>`;
+  }
+
+  const prev = $('#step-prev');
+  if (prev) prev.addEventListener('click', () => { STATE.newStep = Math.max(1, step - 1); route(); });
+  const cancel = $('#step-cancel');
+  if (cancel) cancel.addEventListener('click', () => {
+    confirmAction({ title:'取消新建', danger:true, okText:'放弃草稿', text:'确认取消本次新建申请？', sub:'已填写内容将丢失。',
+      onOk() { STATE.newDraft = null; STATE.newStep = 1; location.hash = '#/my'; } });
+  });
+  const next = $('#step-next');
+  if (next) next.addEventListener('click', () => {
+    if (step === 1) {
+      if (!d.reason.trim()) { toast('请填写申请事由', 'error'); return; }
+    }
+    if (step === 2) {
+      const bad = d.items.some(it => !it.name || !it.qty || it.qty < 1);
+      if (bad) { toast('请补全明细品名与数量（数量至少为 1）', 'error'); return; }
+    }
+    if (step === 3) {
+      const bx = budgetState(d);
+      if (bx.blocked) { toast('超支超过 10%，无法进入提交确认', 'error'); return; }
+      if (bx.over > 0 && !d.ack) { toast('请先勾选超支确认，再进入提交确认', 'error'); return; }
+    }
+    STATE.newStep = step + 1; route();
+  });
+  const submit = $('#step-submit');
+  if (submit) submit.addEventListener('click', () => openSubmitConfirm(d, bs));
+}
+
+function openSubmitConfirm(d, bs) {
+  const t = draftTotals(d);
+  const phone = '138****2210';
+  const dup = DOCS.filter(x =>
+    x.supplier === d.supplier &&
+    Math.abs(x.amount - t.amount) / Math.max(x.amount, 1) <= 0.05 &&
+    x.status !== '作废'
+  ).slice(0, 2);
+
+  openModal({
+    title:'提交确认', width:560,
+    body: `
+      <div class="alert ${dup.length ? 'alert-warn' : 'alert-info'}">
+        ${icon('info', 14)}
+        <div>${dup.length
+          ? `<b>检测到重复单据：</b>${dup.map(x => `${x.id}（${money(x.amount)}，${x.status}）`).join('、')}，请确认是否仍需提交。`
+          : '近 7 天内未检测到相同供应商、金额 ±5% 的重复单据。'}</div>
+      </div>
+      <div class="sec-title" style="margin-top:10px">审批路径预告</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+        ${previewPath(t.amount, bs.over > 0).map((n, i, arr) => `<span class="tag tag-blue">${i + 1}. ${n}</span>${i < arr.length - 1 ? '<span style="color:#c0c8d4">→</span>' : ''}`).join('')}
+      </div>
+      <dl class="desc" style="margin-top:12px">
+        <dt>金额分档</dt><dd>${TIERS.find(x => t.amount <= x.max).label}（≤ 归低档）</dd>
+        <dt>价税合计</dt><dd><b>${money(t.amount)}</b></dd>
+        <dt>预算结论</dt><dd>${bs.blocked ? '超支阻断' : bs.over > 0 ? '超预算放行（追加复核节点）' : '预算充足'}${d.budgetPending ? ' · 预算待核' : ''}</dd>
+        <dt>通知方式</dt><dd>审批人站内信 + 短信（${phone}）</dd>
+      </dl>`,
+    footer: `<button class="btn" data-close>再检查一下</button><button class="btn btn-primary" data-ok>确认提交</button>`,
+    onOk() {
+      const amount = t.amount, tax = t.tax;
+      const b = BUDGETS[curRole().dept] || BUDGETS['行政部'];
+      const doc = {
+        id:'PC-2026-' + String(40 + DOCS.length).padStart(4, '0'),
+        status:'审批中', applicant:curRole().user, dept:curRole().dept, cats:[d.category],
+        supplier:d.supplier, risk: amount > 5000 ? '中' : '低',
+        budgetPending: !!d.budgetPending, reason:d.reason,
+        items:d.items.map(it => ({ name:it.name, spec:it.spec, qty:Number(it.qty), price:Number(it.price),
+          rate:Number(it.rate), total:+(Number(it.qty) * Number(it.price)).toFixed(2) })),
+        attachments:d.files.slice(), version:1, createdAt:nowStr(), updatedAt:nowStr(),
+        amount, tax, budgetTotal:b.total, budgetUsed:b.used, budgetRemain:b.total - b.used,
+        budgetOver: bs.over > 0, precheck:'done', pendingStep:0
+      };
+      doc.chain = buildChain(doc);
+      const last = doc.chain[doc.chain.length - 1];
+      doc.node = last.node; doc.approver = last.who;
+      doc.nodeRole = last.node.indexOf('部门负责人') > -1 ? 'head' : 'finance';
+      DOCS.unshift(doc);
+      STATE.newDraft = null; STATE.newStep = 1;
+      MESSAGES.unshift({ msg_id:'MSG-' + Date.now().toString().slice(-4), type:'待审批',
+        title:'单据 ' + doc.id + ' 已提交', content:'等待部门负责人审批，金额 ' + money(amount), time:nowStr(), read:false, doc:doc.id });
+      toast('提交成功，单号 ' + doc.id);
+      location.hash = '#/my';
+      route();
+    }
+  });
+}
+ROUTES.new = {
+  group:'采购申请', title:'新建申请',
+  desc:'四步完成申请：基础信息 → 明细录入 → 预算校验 → 提交确认',
+  render: renderNew
+};
+
+/* =========================================================================
+   9. 页面：审批中心 / 单据详情
+   ========================================================================= */
 function progressHTML(d) {
   const main = ['草稿', '审批中', '已通过', '已入库', '归档'];
   let cur = main.indexOf(d.status);
@@ -1978,7 +1910,6 @@ function docDetailHTML(d, opts) {
       ${d.budgetOver ? '<span class="tag tag-orange">超预算</span>' : ''}
       ${d.budgetPending ? '<span class="tag tag-orange">预算待核</span>' : ''}
       ${d.precheck === 'skip' ? '<span class="tag tag-gray">预审未执行</span>' : ''}
-      ${d.riskIgnored ? '<span class="tag tag-gray">已忽略风险</span>' : ''}
       ${d.version > 1 ? `<span class="tag tag-gray">v${d.version}</span>` : ''}
       <span class="muted" style="font-size:11px;margin-left:auto">最后更新 ${d.updatedAt}</span>
     </div>
@@ -2006,10 +1937,8 @@ function docDetailHTML(d, opts) {
     </div>
     <div class="sec-title">附件（${d.attachments.length}）</div>
     <div class="file-list" style="margin-top:0">${d.attachments.length
-      ? d.attachments.map(f => `<span class="file-chip">${icon('doc', 12)}<span class="fc-name" title="${esc(f)}">${esc(f)}</span>
-        <button class="file-eye" data-preview-attach="${esc(f)}" title="预览">${icon('eye', 12)}</button></span>`).join('')
-      : '<span class="muted" style="font-size:12px">无附件</span>'}
-      ${d.attachments.length ? '<span class="tool-hint" style="margin-left:4px">点击眼睛预览，下载行为写入审计</span>' : ''}</div>
+      ? d.attachments.map(f => `<span class="file-chip">${icon('doc', 12)}${esc(f)}</span>`).join('')
+      : '<span class="muted" style="font-size:12px">无附件</span>'}</div>
     ${opts.noTimeline ? '' : `<div class="sec-title">审批链路 / 操作记录</div>${timelineHTML(d.chain)}`}`;
 }
 
@@ -2022,7 +1951,6 @@ function openDocDrawer(d) {
       ${(curRole().name === '财务' || curRole().name === '管理员' || curRole().name === '部门负责人')
         ? `<button class="btn btn-primary" id="doc-export">导出台账行</button>` : ''}`
   });
-  dr.root.querySelectorAll('[data-preview-attach]').forEach(b => b.onclick = () => openAttachmentPreview(b.dataset.previewAttach));
   const ex = dr.root.querySelector('#doc-export');
   if (ex) ex.addEventListener('click', () => {
     exportCSV(`单据-${d.id}.csv`, ['单据号','状态','申请人','部门','供应商','价税合计','税额','创建时间'],
@@ -2039,19 +1967,1380 @@ function writeAudit(action, target, detail) {
   });
 }
 
-/* ================= 8. 启动 ================= */
+function approvalSteps(d) { return previewPath(d.amount, d.budgetOver).length; }
 
+function approveDoc(d) {
+  if (d.status !== '审批中') { toast('单据状态已变更，请刷新后重试', 'error'); route(); return; }
+  const steps = approvalSteps(d);
+  const next = (d.pendingStep || 0) + 1;
+  if (next >= steps) {
+    d.status = '已通过';
+    d.updatedAt = nowStr();
+  } else {
+    d.pendingStep = next;
+    d.updatedAt = nowStr();
+  }
+  d.chain = buildChain(d);
+  const last = d.chain[d.chain.length - 1];
+  d.node = d.status === '审批中' ? last.node : '—';
+  d.approver = d.status === '审批中' ? last.who : '—';
+  d.nodeRole = d.status === '审批中'
+    ? (last.node.indexOf('部门负责人') > -1 ? 'head' : (last.node.indexOf('财务') > -1 ? 'finance' : 'other')) : null;
+  writeAudit('单据审批', d.id, `审批通过；当前状态：${d.status}`);
+  toast(d.status === '已通过' ? '审批通过，已进入采购执行' : `已通过，流转至「${d.node}」`);
+}
+
+function openApprovalDrawer(d) {
+  const canAct = d.status === '审批中' && can('审批单据');
+  const dr = openDrawer({
+    title: '审批详情',
+    sub: `${d.id} · ${d.applicant} · 提交于 ${d.createdAt}`,
+    body: `
+      ${docDetailHTML(d, { noTimeline:true })}
+      <div class="sec-title">AI 智能预审</div>
+      ${d.precheck === 'skip'
+        ? `<div class="alert alert-warn" style="margin:0">${icon('info', 14)}<div><b>预审未执行：</b>AI 服务不可用，已跳过智能预审，主流程不受影响，请人工核对风险。</div></div>`
+        : `<div class="ai-card">
+            <div class="ai-hd">${icon('shield', 15)}风险等级：${riskMark(d.risk)} <span class="ai-badge">模型 v2.3 · 置信度 0.86</span></div>
+            <div style="font-size:12px;color:#4b5b70;line-height:1.8">
+              ${d.risk === '高' ? '检测到金额接近部门剩余预算，且供应商历史报价波动 18%；建议核对三家比价单与采购必要性。'
+                : d.risk === '中' ? '检测到同类采购 30 天内重复 1 次，建议确认库存余量后审批。'
+                : d.risk === '低' ? '未发现明显异常，价格与历史均价偏差 3.2%，可正常审批。'
+                : '未发现风险特征。'}
+              ${d.budgetOver ? '<br>预算提示：本次申请超出部门剩余额度，已触发超预算复核节点。' : ''}
+            </div>
+          </div>`}
+      <div class="sec-title">审批链路</div>
+      ${timelineHTML(d.chain)}`,
+    footer: canAct
+      ? `<button class="btn" data-close>关闭</button>
+         <button class="btn" id="ap-know">知会</button>
+         <button class="btn" id="ap-transfer">转交</button>
+         <button class="btn" id="ap-add">加签</button>
+         <button class="btn" id="ap-reject" style="color:#d03050;border-color:#f3b7c3">驳回</button>
+         <button class="btn btn-primary" id="ap-pass">通过</button>`
+      : `<button class="btn" data-close>关闭</button>`
+  });
+
+  const pass = dr.root.querySelector('#ap-pass');
+  if (pass) pass.addEventListener('click', () => {
+    confirmAction({
+      title:'审批通过', okText:'确认通过',
+      text:`确认通过「${d.id}」？`,
+      sub:`价税合计 ${money(d.amount)} · 当前节点：${d.node}（${d.approver}）`,
+      onOk() { approveDoc(d); dr.close(); route(); }
+    });
+  });
+  const reject = dr.root.querySelector('#ap-reject');
+  if (reject) reject.addEventListener('click', () => openRejectModal(d, dr));
+  const add = dr.root.querySelector('#ap-add');
+  if (add) add.addEventListener('click', () => openSignModal(d, 'add', dr));
+  const trans = dr.root.querySelector('#ap-transfer');
+  if (trans) trans.addEventListener('click', () => openSignModal(d, 'transfer', dr));
+  const know = dr.root.querySelector('#ap-know');
+  if (know) know.addEventListener('click', () => { toast('已发送知会消息给相关部门'); dr.close(); });
+}
+
+function openRejectModal(d, dr) {
+  const tags = ['需求不合理','预算超限','供应商不符','资料不全'];
+  const m = openModal({
+    title:'驳回单据', width:520,
+    body:`
+      <div style="font-size:12px;color:#606b7a;margin-bottom:8px">单据 <span class="mono">${d.id}</span> · ${money(d.amount)} · 驳回意见将同步给申请人</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
+        ${tags.map(t => `<span class="tag tag-gray" data-quick="${t}" style="cursor:pointer">${t}</span>`).join('')}
+      </div>
+      <textarea class="input" id="rej-text" rows="4" maxlength="200" placeholder="请填写驳回原因（必填，至少 5 个字）"></textarea>
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:#909399;margin-top:5px">
+        <span>驳回后单据回到可编辑态，重新提交将生成新版本</span><span id="rej-count">0 / 200</span>
+      </div>`,
+    footer:`<button class="btn" data-close>取消</button><button class="btn btn-danger" data-ok>确认驳回</button>`,
+    onOk(wrap) {
+      const val = $('#rej-text', wrap).value.trim();
+      if (val.length < 5) { toast('驳回意见必填，且不少于 5 个字', 'error'); return false; }
+      if (d.status !== '审批中') { toast('单据状态已变更，请刷新后重试', 'error'); return false; }
+      d.status = '驳回';
+      d.rejectComment = val;
+      d.updatedAt = nowStr();
+      d.chain = buildChain(d);
+      d.node = '—'; d.approver = '—'; d.nodeRole = null;
+      writeAudit('单据驳回', d.id, '驳回意见：' + val);
+      toast('已驳回，意见已通知申请人');
+      if (dr) dr.close();
+      route();
+    }
+  });
+  $$('[data-quick]', m.el).forEach(tag => tag.addEventListener('click', () => {
+    const ta = $('#rej-text', m.el);
+    ta.value = (ta.value ? ta.value + '；' : '') + tag.dataset.quick;
+    ta.dispatchEvent(new Event('input'));
+  }));
+  const ta = $('#rej-text', m.el);
+  ta.addEventListener('input', () => { $('#rej-count', m.el).textContent = ta.value.length + ' / 200'; });
+}
+
+function openSignModal(d, mode, dr) {
+  const isAdd = mode === 'add';
+  const nodeRole = d.node.indexOf('财务') > -1 ? '财务' : (d.node.indexOf('部门负责人') > -1 ? '部门负责人' : '部门负责人');
+  const fields = [
+    { key:'person', label: isAdd ? '加签人员' : '转交人员', type:'select',
+      options: PEOPLE.map(p => [`${p.name}|${p.role}`, `${p.name}（${p.role} · ${p.dept}）`]), required:true },
+    { key:'reason', label:'说明', type:'textarea', full:true, required:true, placeholder:'请说明加签 / 转交原因，将同步至审批链路' }
+  ];
+  openModal({
+    title: isAdd ? '加签' : '转交', width:520,
+    body: `<div class="alert alert-info" style="margin-bottom:12px">${icon('info', 14)}
+        <div>当前节点「${esc(d.node)}」要求角色：<b>${nodeRole}</b>。加签人员角色需与节点匹配，否则将被拦截。</div></div>
+      ${formHTML(fields)}`,
+    footer:`<button class="btn" data-close>取消</button><button class="btn btn-primary" data-ok>${isAdd ? '提交加签' : '确认转交'}</button>`,
+    onOk(wrap) {
+      if (!checkRequired(wrap, fields)) return false;
+      const data = readForm(wrap);
+      const role = data.person.split('|')[1];
+      const match = nodeRole === '财务' ? role.indexOf('财务') > -1 : role.indexOf('部门负责人') > -1;
+      if (!match) { toast(`角色不匹配：当前节点需「${nodeRole}」，所选人员为「${role}」`, 'error'); return false; }
+      const person = data.person.split('|')[0];
+      d.chain.push({
+        node: isAdd ? '加签：' + person : '转交：' + person,
+        who: curRole().user, time: nowStr(), result:'已提交',
+        comment: data.reason
+      });
+      writeAudit(isAdd ? '单据加签' : '单据转交', d.id, `${person}；${data.reason}`);
+      toast(isAdd ? `已加签 ${person}，等待确认` : `已转交给 ${person}`);
+      if (dr) dr.close();
+      route();
+    }
+  });
+}
+
+function renderApprovals(view) {
+  view.innerHTML = `
+    <div class="card mb12">
+      <div class="toolbar" style="border-bottom:1px solid #f0f3f7">
+        <span class="tool-hint">按风险等级置顶：<b style="color:#d03050">高</b> → 中 → 低 → 无</span>
+        <span class="spacer"></span>
+        <input class="input" id="ap-kw" placeholder="搜索单据号 / 申请人 / 供应商" style="width:230px">
+        <select class="select" id="ap-risk" style="width:120px">
+          <option value="">全部风险</option><option>高</option><option>中</option><option>低</option><option>无</option>
+        </select>
+        <button class="btn btn-primary" id="ap-search">${icon('search', 13)}查询</button>
+        <button class="btn" id="ap-reset">重置</button>
+      </div>
+      <div class="toolbar">
+        <button class="btn btn-primary" id="ap-batch" disabled>批量通过</button>
+        <span class="tool-hint" id="ap-count"></span>
+        <span class="spacer"></span>
+        <button class="btn btn-ghost" id="ap-refresh">${icon('refresh', 13)}刷新</button>
+      </div>
+      <div id="ap-tbl"></div>
+    </div>
+    <div class="alert alert-info">
+      ${icon('info', 14)}<div>金额≤¥1,000 的单据在你所在节点即终审；并发处理同一单据时，后到者将提示「单据状态已变更，请刷新后重试」。</div>
+    </div>`;
+
+  const base = () => pendingForRole().slice().sort((a, b) => {
+    const order = { 高:0, 中:1, 低:2, 无:3 };
+    return (order[a.risk] - order[b.risk]) || a.createdAt.localeCompare(b.createdAt);
+  });
+
+  const table = new DataTable($('#ap-tbl'), {
+    rowKey:'id', rows: base(), selectable:true, pageSize:10,
+    rowClass: d => d.risk === '高' ? 'row-risk' : '',
+    columns: [
+      { key:'id', label:'单据号', width:130, render:d => `<span class="mono">${d.id}</span>${d.risk === '高' ? '<span class="sup-badge" style="background:#fff1f3;color:#c02447;border-color:#ffd0d9">优先</span>' : ''}` },
+      { key:'applicant', label:'申请人', width:80 },
+      { key:'dept', label:'部门', width:90 },
+      { key:'cats', label:'品类', width:110, render:d => `<span class="ellipsis" style="max-width:100px">${d.cats.join(' / ')}</span>` },
+      { key:'amount', label:'价税合计', width:130, align:'right', render:d => amountHTML(d) },
+      { key:'risk', label:'风险等级', width:92, render:d => d.precheck === 'skip' ? '<span class="tag tag-gray">预审未执行</span>' : riskMark(d.risk) },
+      { key:'createdAt', label:'提交时间', width:130 },
+      { key:'node', label:'当前节点', width:110, render:d => `<span style="color:#1677ff">${esc(d.node)}</span>` }
+    ],
+    actions: d => `<button class="act" data-act="approve">审批</button><button class="act" data-act="view">查看</button>`,
+    onAction(act, d) {
+      if (act === 'approve' || act === 'view') openApprovalDrawer(d);
+    },
+    onSelect(n) {
+      const b = $('#ap-batch');
+      if (b) { b.disabled = n === 0; b.textContent = n ? `批量通过 (${n})` : '批量通过'; }
+    }
+  });
+
+  const apply = () => {
+    const kw = $('#ap-kw').value.trim().toLowerCase();
+    const risk = $('#ap-risk').value;
+    const rows = base().filter(d =>
+      (!risk || d.risk === risk) &&
+      (!kw || (d.id + ' ' + d.applicant + ' ' + d.supplier).toLowerCase().indexOf(kw) > -1));
+    table.setRows(rows);
+    $('#ap-count').innerHTML = `待我审批 <b>${rows.length}</b> 条 · 高风险 <b style="color:#d03050">${rows.filter(d => d.risk === '高').length}</b> 条`;
+  };
+  apply();
+  $('#ap-search').addEventListener('click', apply);
+  $('#ap-reset').addEventListener('click', () => {
+    $('#ap-kw').value = ''; $('#ap-risk').value = ''; apply();
+  });
+  $('#ap-refresh').addEventListener('click', () => { toast('已刷新审批列表'); route(); });
+  $('#ap-batch').addEventListener('click', () => {
+    const rows = table.selectedRows();
+    if (!rows.length) { toast('请先勾选单据', 'warn'); return; }
+    confirmAction({
+      title:'批量通过', okText:`通过 ${rows.length} 条`,
+      text:`确认批量通过 ${rows.length} 条单据？`,
+      sub: rows.map(d => d.id + '（' + d.node + '）').join('，'),
+      onOk() {
+        rows.forEach(d => approveDoc(d));
+        route();
+      }
+    });
+  });
+}
+ROUTES.approvals = {
+  group:'审批中心', title:'待我审批',
+  desc:'高风险单据自动置顶；支持审批、批量通过与加签转交',
+  render: renderApprovals
+};
+
+/* =========================================================================
+   10. 页面：单据台账（九维筛选 / 导出配置）
+   ========================================================================= */
+const FIN_FIELDS = ['单据号','状态','申请人','部门','品类','供应商','联系人','价税合计','税额','风险等级','当前节点','审批人','创建时间','最后更新','审批链路摘要'];
+const DEPT_FIELDS = ['单据号','状态','申请人','部门','品类','价税合计','创建时间'];
+
+function ledgerFilterHTML() {
+  return `<div class="card mb12">
+    <div class="filter" id="lg-filter">
+      <div class="field"><label>时间区间</label>
+        <input id="lg-from" type="date" class="input" value="2026-11-01" style="width:126px">
+        <span style="color:#c0c8d4">~</span>
+        <input id="lg-to" type="date" class="input" value="2026-12-01" style="width:126px">
+        <span class="hint" style="font-size:11px;color:#a8b0bd">最长 12 个月</span>
+      </div>
+      <div class="field"><label>单据状态</label>${msHTML('lg-status', DOC_STATUS, 160)}</div>
+      <div class="field"><label>申请部门</label>${msHTML('lg-dept', DEPTS, 150)}</div>
+      <div class="field"><label>申请人</label>${msHTML('lg-people', PEOPLE.map(p => p.name), 140)}</div>
+      <div class="field"><label>品类</label>${msHTML('lg-cats', CATS, 150)}</div>
+      <div class="field"><label>金额区间</label>
+        <input id="lg-min" type="number" class="input" placeholder="下限" style="width:90px">
+        <span style="color:#c0c8d4">~</span>
+        <input id="lg-max" type="number" class="input" placeholder="上限" style="width:90px">
+      </div>
+      <div class="field"><label>审批人</label>${msHTML('lg-approvers', PEOPLE.map(p => p.name), 140)}</div>
+      <div class="field"><label>超预算</label>
+        <label class="switch" id="lg-over"><i></i>仅看超预算</label>
+      </div>
+      <div class="field"><label>AI 风险</label>${msHTML('lg-risk', RISK_LEVELS, 130)}</div>
+      <div class="field filter-actions">
+        <button class="btn btn-primary" data-search>${icon('search', 13)}查询</button>
+        <button class="btn" data-reset>${icon('refresh', 13)}重置</button>
+        <button class="btn" id="lg-save">保存为方案</button>
+      </div>
+    </div>
+    <div id="lg-saved" style="padding:0 14px 10px;display:flex;gap:6px;flex-wrap:wrap"></div>
+  </div>`;
+}
+
+function ledgerFilters(root) {
+  return {
+    from: root.querySelector('#lg-from').value,
+    to: root.querySelector('#lg-to').value,
+    status: msValues(root, 'lg-status'),
+    dept: msValues(root, 'lg-dept'),
+    people: msValues(root, 'lg-people'),
+    cats: msValues(root, 'lg-cats'),
+    min: root.querySelector('#lg-min').value,
+    max: root.querySelector('#lg-max').value,
+    approvers: msValues(root, 'lg-approvers'),
+    over: root.querySelector('#lg-over').classList.contains('on'),
+    risk: msValues(root, 'lg-risk')
+  };
+}
+
+function filterLedger(root) {
+  const f = ledgerFilters(root);
+  if (f.min !== '' && f.max !== '' && Number(f.min) > Number(f.max)) {
+    toast('金额区间下限不能高于上限', 'error');
+    return null;
+  }
+  return visibleDocs().filter(d => {
+    const day = d.createdAt.slice(0, 10);
+    if (f.from && day < f.from) return false;
+    if (f.to && day > f.to) return false;
+    if (f.status.length && f.status.indexOf(d.status) === -1) return false;
+    if (f.dept.length && f.dept.indexOf(d.dept) === -1) return false;
+    if (f.people.length && f.people.indexOf(d.applicant) === -1) return false;
+    if (f.cats.length && !d.cats.some(c => f.cats.indexOf(c) > -1)) return false;
+    if (f.min !== '' && d.amount < Number(f.min)) return false;
+    if (f.max !== '' && d.amount > Number(f.max)) return false;
+    if (f.approvers.length && f.approvers.indexOf(d.approver) === -1) return false;
+    if (f.over && !d.budgetOver) return false;
+    if (f.risk.length && f.risk.indexOf(d.risk) === -1) return false;
+    return true;
+  }).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+function ledgerRowExport(d) {
+  exportCSV(`单据-${d.id}.csv`, ['单据号','状态','申请人','部门','品类','供应商','价税合计','税额','创建时间'],
+    [[d.id, d.status, d.applicant, d.dept, d.cats.join('/'), d.supplier, d.amount.toFixed(2), d.tax.toFixed(2), d.createdAt]]);
+  writeAudit('导出台账', d.id, '台账行导出');
+  toast('已导出并写入审计日志');
+}
+
+function openExportModal(rows) {
+  const isAdmin = curRole().name === '管理员';
+  const tplFin = () => {
+    $('#exp-fields').innerHTML = FIN_FIELDS.map(f =>
+      `<label class="ms-opt" style="padding:4px 2px"><input type="checkbox" checked value="${f}">${f}</label>`).join('');
+  };
+  const tplDept = () => {
+    $('#exp-fields').innerHTML = DEPT_FIELDS.map(f =>
+      `<label class="ms-opt" style="padding:4px 2px"><input type="checkbox" checked value="${f}">${f}</label>`).join('');
+  };
+  const m = openModal({
+    title:'导出配置', width:600,
+    body:`
+      <div class="alert ${isAdmin ? 'alert-warn' : 'alert-info'}" style="margin-bottom:12px">
+        ${icon('info', 14)}
+        <div>${isAdmin
+          ? '<b>管理员导出须单独授权并留痕：</b>请勾选二级授权确认后方可导出全量字段。'
+          : '导出模板字段固定，不可增删；审批链路摘要将固定包含。'}</div>
+      </div>
+      <div class="form-item"><label>导出模板</label>
+        <div style="display:flex;gap:16px;font-size:12px;margin-top:2px">
+          <label style="display:flex;gap:5px;align-items:center"><input type="radio" name="exp-tpl" value="fin" checked>财务全字段</label>
+          <label style="display:flex;gap:5px;align-items:center"><input type="radio" name="exp-tpl" value="dept">部门脱敏</label>
+        </div>
+      </div>
+      <div class="sec-title" style="margin-top:12px">导出字段（模板固定）</div>
+      <div id="exp-fields" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px;max-height:170px;overflow:auto;border:1px solid #e8edf3;border-radius:3px;padding:6px 8px"></div>
+      <label class="ms-opt" style="padding:6px 2px;margin-top:4px"><input type="checkbox" checked disabled>审批链路摘要（固定包含）</label>
+      <div class="sec-title" style="margin-top:12px">导出说明</div>
+      <dl class="desc">
+        <dt>当前筛选行数</dt><dd>${rows.length} 行（≤ 10,000 行同步导出；> 10,000 行转异步任务；上限 50,000 行）</dd>
+        <dt>文件名预览</dt><dd class="mono">PC台账-${nowStr().replace(/[-: ]/g, '').slice(0, 8)}-${nowStr().slice(11, 16).replace(':', '')}.xlsx</dd>
+        <dt>操作留痕</dt><dd>导出行为将写入审计日志（操作人 / 时间 / 行数）</dd>
+      </dl>
+      ${isAdmin ? `<label style="display:flex;gap:6px;align-items:flex-start;font-size:12px;color:#606b7a;margin-top:10px">
+        <input type="checkbox" class="chk" id="exp-auth" style="margin-top:2px"> 我已完成管理员导出二级授权（演示）</label>` : ''}`,
+    footer:`<button class="btn" data-close>取消</button><button class="btn btn-primary" data-ok id="exp-ok">导出 ${rows.length} 行</button>`,
+    onOk(wrap) {
+      if (rows.length > 50000) { toast('超过 50,000 行上限，请缩小筛选范围', 'error'); return false; }
+      if (isAdmin) {
+        const auth = $('#exp-auth', wrap);
+        if (!auth || !auth.checked) { toast('管理员导出需先完成二级授权', 'error'); return false; }
+        ADMIN_EXPORT_AUTH = true;
+      }
+      const tpl = wrap.querySelector('input[name="exp-tpl"]:checked').value;
+      const fields = $$('#exp-fields input:checked', wrap).map(i => i.value);
+      if (!fields.length) { toast('请至少选择一个导出字段', 'error'); return false; }
+      const mapRow = d => ({
+        '单据号':d.id, '状态':d.status, '申请人':d.applicant, '部门':d.dept, '品类':d.cats.join(' / '),
+        '供应商':d.supplier, '联系人':'138****2210', '价税合计':d.amount.toFixed(2), '税额':d.tax.toFixed(2),
+        '风险等级':d.risk, '当前节点':d.node, '审批人':d.approver, '创建时间':d.createdAt,
+        '最后更新':d.updatedAt, '审批链路摘要':d.chain.map(c => c.node + '(' + c.result + ')').join(' → ')
+      });
+      exportCSV(`PC台账-${nowStr().slice(0, 10).replace(/-/g, '')}.csv`, fields, rows.map(d => fields.map(f => mapRow(d)[f])));
+      writeAudit('导出台账', tpl === 'fin' ? '财务全字段模板' : '部门脱敏模板', `导出行数 ${rows.length}；字段 ${fields.length} 个`);
+      toast(`已导出 ${rows.length} 行（${tpl === 'fin' ? '财务全字段' : '部门脱敏'}）`);
+      return true;
+    }
+  });
+  tplFin();
+  $$('input[name="exp-tpl"]', m.el).forEach(r => r.addEventListener('change', () => {
+    r.value === 'fin' ? tplFin() : tplDept();
+  }));
+}
+
+function renderLedger(view) {
+  view.innerHTML = ledgerFilterHTML() + `
+    <div class="card">
+      <div class="toolbar">
+        <button class="btn btn-primary" id="lg-export">${icon('download', 13)}导出</button>
+        <button class="btn" id="lg-batch" disabled>批量导出</button>
+        <span class="tool-hint" id="lg-count"></span>
+        <span class="spacer"></span>
+        <span class="tool-hint">默认按创建时间倒序 · 不可改写排序</span>
+        <button class="btn btn-ghost" id="lg-refresh">${icon('refresh', 13)}刷新</button>
+      </div>
+      <div id="lg-tbl"></div>
+    </div>`;
+
+  let rows = filterLedger(view) || [];
+
+  const table = new DataTable($('#lg-tbl'), {
+    rowKey:'id', rows, selectable:true, pageSize:20,
+    columns: [
+      { key:'id', label:'单据号', width:128, render:d => `<span class="mono" style="color:#1677ff;cursor:pointer" data-act="view">${d.id}</span>` },
+      { key:'status', label:'状态', width:74, render:d => statusTag(d.status) },
+      { key:'applicant', label:'申请人', width:70 },
+      { key:'dept', label:'部门', width:82 },
+      { key:'cats', label:'品类', width:120, render:d => `<span class="ellipsis" style="max-width:110px" title="${esc(d.cats.join(' / '))}">${esc(d.cats.join(' / '))}</span>` },
+      { key:'supplier', label:'供应商', width:112, render:d => esc(d.supplier) + (curRole().name === '仓管' ? '<span class="sup-badge">脱敏</span>' : '') },
+      { key:'amount', label:'价税合计', width:130, align:'right', render:d => amountHTML(d) },
+      { key:'risk', label:'风险等级', width:86, render:d => d.risk === '无' ? '<span class="muted">—</span>' : riskMark(d.risk) },
+      { key:'node', label:'当前节点 / 审批人', width:150,
+        render:d => d.status === '审批中' ? `${esc(d.node)}<span class="cell-sub">${esc(d.approver)}</span>` : '<span class="muted">—</span>' },
+      { key:'createdAt', label:'创建时间', width:126, render:d => `<span class="muted">${d.createdAt}</span>` },
+      { key:'updatedAt', label:'最后更新', width:126, render:d => `<span class="muted">${d.updatedAt}</span>` }
+    ],
+    actions: d => `<button class="act" data-act="view">查看</button>
+      ${can('导出台账') ? '<button class="act" data-act="export">导出</button>' : ''}
+      <button class="act" data-act="copy">复制单号</button>`,
+    onAction(act, d) {
+      if (act === 'view') openDocDrawer(d);
+      else if (act === 'export') ledgerRowExport(d);
+      else if (act === 'copy') copyText(d.id);
+    },
+    onSelect(n) {
+      const b = $('#lg-batch');
+      if (b) { b.disabled = n === 0 || !can('导出台账'); b.textContent = n ? `批量导出 (${n})` : '批量导出'; }
+    }
+  });
+
+  const apply = (silent) => {
+    const filtered = filterLedger(view);
+    if (!filtered) return;
+    rows = filtered;
+    table.setRows(rows);
+    $('#lg-count').innerHTML = `共 <b>${rows.length}</b> 条 · 超预算 <b>${rows.filter(d => d.budgetOver).length}</b> 条 · 待核 <b>${rows.filter(d => d.budgetPending).length}</b> 条`;
+    if (!silent) toast(`查询完成，命中 ${rows.length} 条`);
+    renderSaved();
+  };
+
+  const renderSaved = () => {
+    const list = SAVED_VIEWS.filter(v => v.role === STATE.role);
+    $('#lg-saved').innerHTML = list.length
+      ? `<span style="font-size:11px;color:#909399;align-self:center">已保存方案：</span>` +
+        list.map((v, i) => `<span class="tag tag-blue" data-view="${i}" style="cursor:pointer">${esc(v.name)}</span>`).join('')
+      : '<span style="font-size:11px;color:#a8b0bd">可将当前九维条件保存为方案（每人最多 5 个）</span>';
+    $$('#lg-saved [data-view]').forEach(el => el.addEventListener('click', () => {
+      const v = list[Number(el.dataset.view)];
+      applySaved(v.filters);
+      toast('已应用方案：' + v.name);
+    }));
+  };
+
+  const applySaved = f => {
+    $('#lg-from').value = f.from; $('#lg-to').value = f.to;
+    $('#lg-min').value = f.min; $('#lg-max').value = f.max;
+    msSet(view, 'lg-status', f.status); msSet(view, 'lg-dept', f.dept);
+    msSet(view, 'lg-people', f.people); msSet(view, 'lg-cats', f.cats);
+    msSet(view, 'lg-approvers', f.approvers); msSet(view, 'lg-risk', f.risk);
+    $('#lg-over').classList.toggle('on', !!f.over);
+    apply(true);
+  };
+
+  initMS(view);
+  bindFilter(view, () => apply(false));
+  apply(true);
+
+  const overSwitch = $('#lg-over');
+  overSwitch.addEventListener('click', e => { e.preventDefault(); overSwitch.classList.toggle('on'); });
+
+  $('#lg-save').addEventListener('click', () => {
+    if (SAVED_VIEWS.filter(v => v.role === STATE.role).length >= 5) { toast('每人最多保存 5 个方案，请先删除旧方案', 'warn'); return; }
+    const m = openModal({
+      title:'保存筛选方案', width:420,
+      body:`<div class="form-item"><label>方案名称<span class="req">*</span></label>
+        <input class="input" id="sv-name" placeholder="如：研发超预算" maxlength="12"></div>`,
+      onOk(wrap) {
+        const name = $('#sv-name', wrap).value.trim();
+        if (!name) { toast('请填写方案名称', 'error'); return false; }
+        SAVED_VIEWS.push({ name, role: STATE.role, filters: ledgerFilters(view) });
+        toast('方案已保存');
+        route();
+      }
+    });
+  });
+
+  $('#lg-export').addEventListener('click', () => openExportModal(rows));
+  $('#lg-batch').addEventListener('click', () => {
+    const sel = table.selectedRows();
+    if (!sel.length) { toast('请先勾选单据', 'warn'); return; }
+    if (!can('导出台账')) { toast('当前角色无导出权限', 'error'); return; }
+    openExportModal(sel);
+  });
+  $('#lg-refresh').addEventListener('click', () => { toast('已刷新台账'); route(); });
+}
+ROUTES.ledger = {
+  group:'单据台账', title:'单据台账',
+  desc:'九维筛选 · 跨维度 AND / 同维度 OR · 默认按创建时间倒序',
+  render: renderLedger,
+  actions: () => ''
+};
+
+/* =========================================================================
+   11. 页面：对账视图（供应商 → 预算科目 → 月份）
+   ========================================================================= */
+function renderRecon(view) {
+  const base = DOCS.filter(d => d.status === '已入库' || d.status === '归档');
+  const tree = {};
+  base.forEach(d => {
+    const sup = d.supplier, sub = d.cats[0], month = d.createdAt.slice(0, 7);
+    tree[sup] = tree[sup] || {};
+    tree[sup][sub] = tree[sup][sub] || {};
+    tree[sup][sub][month] = tree[sup][sub][month] || { count:0, amount:0, tax:0 };
+    tree[sup][sub][month].count += 1;
+    tree[sup][sub][month].amount += d.amount;
+    tree[sup][sub][month].tax += d.tax;
+  });
+
+  const totalCount = base.length;
+  const totalAmount = base.reduce((s, d) => s + d.amount, 0);
+  const totalTax = base.reduce((s, d) => s + d.tax, 0);
+  const diff = STATE.reconSim ? 0.01 : 0;
+
+  let groupsHTML = '';
+  Object.keys(tree).forEach(sup => {
+    let sCount = 0, sAmount = 0, sTax = 0;
+    const subjects = Object.keys(tree[sup]).map(sub => {
+      let subCount = 0, subAmount = 0, subTax = 0;
+      const months = Object.keys(tree[sup][sub]).sort().map(m => {
+        const x = tree[sup][sub][m];
+        subCount += x.count; subAmount += x.amount; subTax += x.tax;
+        return `<div class="recon-row" style="padding-left:36px">
+          <span>${m} 月</span><span class="rnum">${x.count} 单</span>
+          <span class="rnum">${money(x.amount)}</span><span class="rnum">${money(x.tax)}</span></div>`;
+      }).join('');
+      sCount += subCount; sAmount += subAmount; sTax += subTax;
+      return `<div class="recon-row head" style="padding-left:24px"><span>${sub}</span>
+        <span class="rnum">${subCount} 单</span><span class="rnum">${money(subAmount)}</span><span class="rnum">${money(subTax)}</span></div>${months}`;
+    }).join('');
+    groupsHTML += `<div class="recon-group">
+      <div class="recon-hd"><span>${esc(sup)}</span>
+        <span class="rg">${sCount} 单 · ${money(sAmount)} · 税额 ${money(sTax)}</span></div>
+      <div class="recon-body">${subjects}</div>
+    </div>`;
+  });
+
+  view.innerHTML = `
+    <div class="alert alert-info">
+      ${icon('info', 14)}
+      <div>对账仅统计「已入库」及「归档」状态单据；按 供应商 → 预算科目 → 月份 三级汇总。汇总与明细不一致时阻断导出。</div>
+    </div>
+    <div class="metrics">
+      <div class="metric"><div class="k">纳入对账单数</div><div class="v">${totalCount}<small>单</small></div><div class="d">已入库 / 归档</div></div>
+      <div class="metric"><div class="k">价税合计</div><div class="v">${money(totalAmount)}</div><div class="d">含税口径</div></div>
+      <div class="metric"><div class="k">税额合计</div><div class="v">${money(totalTax)}</div><div class="d">按明细税率反算</div></div>
+      <div class="metric ${diff ? 'warn' : ''}"><div class="k">汇总与明细差额</div>
+        <div class="v" style="color:${diff ? '#d03050' : '#18a058'}">${money(diff)}</div>
+        <div class="d">${diff ? '已阻断导出' : '校验一致'}</div></div>
+    </div>
+    ${diff ? `<div class="alert alert-danger">${icon('info', 14)}
+      <div><b>汇总与明细相差 ${money(diff)}，已阻断导出。</b>请核对入库单据与发票金额后重试。</div></div>` : ''}
+    <div class="card">
+      <div class="card-hd"><h3>三级汇总</h3>
+        <div class="extra">
+          <label class="switch ${STATE.reconSim ? 'on' : ''}" id="rc-sim"><i></i>模拟差额（演示）</label>
+          <button class="btn btn-sm ${diff ? '' : 'btn-primary'}" id="rc-export" ${diff ? 'disabled' : ''}>${icon('download', 12)}导出对账单</button>
+        </div>
+      </div>
+      <div style="padding:10px 14px">
+        ${groupsHTML || '<div class="empty-chart">暂无可对账单据</div>'}
+      </div>
+      <div style="padding:9px 14px;border-top:1px solid #f0f3f7;font-size:11px;color:#909399">
+        汇总口径：按入库时间归月；税额 = 价税合计 − 价税合计 ÷ (1 + 税率)。导出行将附带审批链路摘要。
+      </div>
+    </div>`;
+
+  $('#rc-sim').addEventListener('click', e => {
+    e.preventDefault();
+    STATE.reconSim = !STATE.reconSim;
+    route();
+  });
+  $('#rc-export').addEventListener('click', () => {
+    if (STATE.reconSim) { toast('汇总与明细存在差额，已阻断导出', 'error'); return; }
+    exportCSV('对账单-按供应商科目月份.csv', ['供应商','预算科目','月份','单数','价税合计','税额合计'],
+      base.map(d => [d.supplier, d.cats[0], d.createdAt.slice(0, 7), 1, d.amount.toFixed(2), d.tax.toFixed(2)]));
+    writeAudit('导出对账单', '按供应商/科目/月份', '仅含已入库及归档单据');
+    toast('对账单已导出，并写入审计日志');
+  });
+}
+ROUTES.recon = {
+  group:'单据台账', title:'对账视图',
+  desc:'仅已入库及以上状态；三级汇总与明细一致性校验',
+  render: renderRecon
+};
+
+/* =========================================================================
+   12. 页面：采购任务 / 收货入库
+   ========================================================================= */
+const TASK_FLOW = ['待下单','已下单','部分收货','已收货','已入库'];
+function taskStatusTag(s) {
+  const map = { '待下单':'gray', '已下单':'blue', '部分收货':'orange', '已收货':'purple', '已入库':'green' };
+  return `<span class="tag tag-${map[s]} tag-dot">${s}</span>`;
+}
+function linkedDoc(t) { return DOCS.find(d => d.id === t.doc_id); }
+
+function placeOrder(t) {
+  confirmAction({
+    title:'采购下单', okText:'确认下单',
+    text:`确认为「${t.supplier}」下单？`,
+    sub:`任务 ${t.task_id} · 关联单据 ${t.doc_id} · 明细 ${t.items.map(i => i.name + ' ×' + i.qty).join('，')}`,
+    onOk() {
+      t.status = '已下单';
+      t.orderNo = 'PO-2026-' + Math.floor(Math.random() * 200 + 1200);
+      writeAudit('采购下单', t.task_id, '单号 ' + t.orderNo);
+      toast('已下单，单号 ' + t.orderNo);
+      route();
+    }
+  });
+}
+
+function openReceiveModal(t) {
+  openModal({
+    title:'收货登记', width:600,
+    body:`
+      <div style="font-size:12px;color:#606b7a;margin-bottom:8px">任务 ${t.task_id} · ${esc(t.supplier)} · 关联 ${t.doc_id}</div>
+      <table class="detail-table" style="width:100%;border-collapse:collapse">
+        <thead><tr><th style="text-align:left">品名</th><th style="width:80px">应收</th><th style="width:110px">实收</th></tr></thead>
+        <tbody>${t.items.map((it, i) => `<tr><td>${esc(it.name)}</td><td>${it.qty}</td>
+          <td><input class="input" type="number" min="0" max="${it.qty}" data-rec="${i}" value="${it.received || it.qty}"></td></tr>`).join('')}</tbody>
+      </table>
+      <div class="form-grid" style="margin-top:12px">
+        <div class="form-item"><label>验收结论<span class="req">*</span></label>
+          <select class="select" id="rec-concl"><option>合格</option><option>部分不合格</option><option>不合格</option></select></div>
+        <div class="form-item"><label>签收单</label><input class="input" id="rec-sign" value="签收单-${t.task_id}.pdf"></div>
+      </div>
+      <div class="alert alert-info" style="margin:10px 0 0">${icon('info', 14)}
+        <div>实收不足将标记「部分收货」，差额需跟催供应商；全部到货后进入待入库。</div></div>`,
+    footer:`<button class="btn" data-close>取消</button><button class="btn btn-primary" data-ok>确认收货</button>`,
+    onOk(wrap) {
+      let total = 0;
+      const inputs = $$('[data-rec]', wrap);
+      inputs.forEach((inp, i) => {
+        const v = Math.max(0, Math.min(Number(inp.value) || 0, t.items[i].qty));
+        t.items[i].received = v;
+        total += v;
+      });
+      if (!total) { toast('实收数量不能为 0', 'error'); return false; }
+      const all = t.items.every(it => it.received >= it.qty);
+      t.status = all ? '已收货' : '部分收货';
+      t.conclusion = $('#rec-concl', wrap).value;
+      t.sign = $('#rec-sign', wrap).value;
+      writeAudit('收货登记', t.task_id, `${all ? '全部到货' : '部分到货'}；验收 ${t.conclusion}`);
+      toast(all ? '收货完成，等待入库' : '已登记部分收货，请跟催剩余数量');
+      route();
+    }
+  });
+}
+
+function openStockModal(t) {
+  openModal({
+    title:'入库登记', width:560,
+    body:`
+      <div style="font-size:12px;color:#606b7a;margin-bottom:10px">任务 ${t.task_id} · ${esc(t.supplier)} · 关联 ${t.doc_id} · 已收货</div>
+      <div class="form-grid">
+        <div class="form-item"><label>入库单号<span class="req">*</span></label>
+          <input class="input" id="st-no" value="RK-2026-${Math.floor(Math.random() * 100 + 900)}"></div>
+        <div class="form-item"><label>库位<span class="req">*</span></label>
+          <input class="input" id="st-loc" placeholder="如 A-03-12" value="A-03-12"></div>
+        <div class="form-item"><label>保管人<span class="req">*</span></label>
+          <input class="input" id="st-keeper" value="刘洋"></div>
+        <div class="form-item"><label>验收结论</label><input class="input" value="合格" disabled></div>
+      </div>
+      <div class="alert alert-info" style="margin:10px 0 0">${icon('info', 14)}
+        <div>入库完成后，关联单据状态将更新为「已入库」，并进入对账视图统计口径。</div></div>`,
+    footer:`<button class="btn" data-close>取消</button><button class="btn btn-primary" data-ok>确认入库</button>`,
+    onOk(wrap) {
+      const no = $('#st-no', wrap).value.trim();
+      const loc = $('#st-loc', wrap).value.trim();
+      const keeper = $('#st-keeper', wrap).value.trim();
+      if (!no || !loc || !keeper) { toast('请补全入库单号、库位与保管人', 'error'); return false; }
+      t.status = '已入库';
+      t.stockNo = no; t.location = loc; t.keeper = keeper;
+      const d = linkedDoc(t);
+      if (d) { d.status = '已入库'; d.updatedAt = nowStr(); d.chain = buildChain(d); }
+      writeAudit('入库登记', no, `单据 ${t.doc_id}；库位 ${loc}`);
+      toast('入库完成，单据 ' + t.doc_id + ' 已入库');
+      route();
+    }
+  });
+}
+
+function renderTasks(view) {
+  view.innerHTML = `
+    <div class="card mb12">
+      <div class="toolbar" style="border-bottom:1px solid #f0f3f7">
+        <select class="select" id="tk-status" style="width:130px">
+          <option value="">全部状态</option>${TASK_FLOW.map(s => `<option>${s}</option>`).join('')}
+        </select>
+        <input class="input" id="tk-kw" placeholder="任务号 / 单据号 / 供应商" style="width:220px">
+        <button class="btn btn-primary" id="tk-search">${icon('search', 13)}查询</button>
+        <button class="btn" id="tk-reset">重置</button>
+        <span class="spacer"></span>
+        <span class="tool-hint" id="tk-count"></span>
+      </div>
+      <div id="tk-tbl"></div>
+    </div>`;
+
+  const table = new DataTable($('#tk-tbl'), {
+    rowKey:'task_id', rows:TASKS, pageSize:10,
+    columns: [
+      { key:'task_id', label:'任务号', width:116, render:t => `<span class="mono">${t.task_id}</span>` },
+      { key:'doc_id', label:'关联单据', width:128, render:t => `<span class="mono" style="color:#1677ff;cursor:pointer">${t.doc_id}</span>` },
+      { key:'supplier', label:'供应商', width:130 },
+      { key:'items', label:'采购明细', render:t => `<span class="ellipsis" style="max-width:250px" title="${esc(t.items.map(i => i.name + ' ×' + i.qty).join('，'))}">${esc(t.items.map(i => i.name + ' ×' + i.qty).join('，'))}</span>` },
+      { key:'status', label:'状态', width:92, render:t => taskStatusTag(t.status) },
+      { key:'orderNo', label:'下单号', width:118, render:t => t.orderNo ? `<span class="mono">${t.orderNo}</span>` : '<span class="muted">—</span>' },
+      { key:'planDate', label:'计划到货', width:96 },
+      { key:'owner', label:'负责人', width:70 }
+    ],
+    actions: t => {
+      const arr = [];
+      if (t.status === '待下单') arr.push('<button class="act" data-act="order">下单</button>');
+      if (t.status === '已下单' || t.status === '部分收货') arr.push('<button class="act" data-act="receive">收货</button>');
+      if (t.status === '已收货') arr.push('<button class="act" data-act="stock">入库</button>');
+      arr.push('<button class="act" data-act="view">查看单据</button>');
+      return arr.join('');
+    },
+    onAction(act, t) {
+      if (act === 'order') placeOrder(t);
+      if (act === 'receive') openReceiveModal(t);
+      if (act === 'stock') openStockModal(t);
+      if (act === 'view') { const d = linkedDoc(t); d ? openDocDrawer(d) : toast('关联单据不存在', 'error'); }
+    }
+  });
+
+  const apply = () => {
+    const s = $('#tk-status').value, kw = $('#tk-kw').value.trim().toLowerCase();
+    const rows = TASKS.filter(t => (!s || t.status === s) &&
+      (!kw || (t.task_id + ' ' + t.doc_id + ' ' + t.supplier).toLowerCase().indexOf(kw) > -1));
+    table.setRows(rows);
+    $('#tk-count').innerHTML = `共 <b>${rows.length}</b> 个任务 · 待下单 <b>${rows.filter(t => t.status === '待下单').length}</b> 个`;
+  };
+  apply();
+  $('#tk-search').addEventListener('click', apply);
+  $('#tk-reset').addEventListener('click', () => { $('#tk-status').value = ''; $('#tk-kw').value = ''; apply(); });
+}
+ROUTES.tasks = {
+  group:'采购执行', title:'采购任务',
+  desc:'待下单 → 已下单 → 部分收货 → 已收货 → 已入库 五状态流转',
+  render: renderTasks
+};
+
+function renderInbound(view) {
+  const canReceive = can('收货登记');
+  const canStock = can('入库登记');
+  let tab = STATE.inboundTab || (canReceive ? '收货登记' : '入库登记');
+  if (tab === '收货登记' && !canReceive) tab = '入库登记';
+  if (tab === '入库登记' && !canStock) tab = '收货登记';
+  const receiveRows = TASKS.filter(t => t.status === '已下单' || t.status === '部分收货');
+  const stockRows = TASKS.filter(t => t.status === '已收货');
+  const rows = tab === '收货登记' ? receiveRows : stockRows;
+
+  view.innerHTML = `
+    <div class="alert alert-info">
+      ${icon('info', 14)}<div>收货需登记实收数量与验收结论；入库需填写入库单号、库位与保管人，入库后单据状态同步为「已入库」。</div>
+    </div>
+    <div class="card">
+      <div class="tabs">
+        ${canReceive ? `<div class="tab ${tab === '收货登记' ? 'active' : ''}" data-inb="收货登记">收货登记<span class="cnt">${receiveRows.length}</span></div>` : ''}
+        ${canStock ? `<div class="tab ${tab === '入库登记' ? 'active' : ''}" data-inb="入库登记">入库登记<span class="cnt">${stockRows.length}</span></div>` : ''}
+      </div>
+      <div class="toolbar">
+        <span class="tool-hint">${tab === '收货登记' ? '已下单 / 部分收货任务可直接登记收货' : '已收货任务可办理入库'}</span>
+        <span class="spacer"></span>
+        <button class="btn btn-ghost" id="ib-refresh">${icon('refresh', 13)}刷新</button>
+      </div>
+      <div id="ib-tbl"></div>
+    </div>`;
+
+  new DataTable($('#ib-tbl'), {
+    rowKey:'task_id', rows, pageSize:10,
+    columns: [
+      { key:'task_id', label:'任务号', width:120, render:t => `<span class="mono">${t.task_id}</span>` },
+      { key:'doc_id', label:'关联单据', width:130, render:t => `<span class="mono">${t.doc_id}</span>` },
+      { key:'supplier', label:'供应商', width:140 },
+      { key:'items', label:'明细 / 实收',
+        render:t => t.items.map(i => `${esc(i.name)} ${i.received}/${i.qty}`).join('；') },
+      { key:'status', label:'状态', width:92, render:t => taskStatusTag(t.status) },
+      { key:'sign', label:'签收单', width:170, render:t => t.sign ? esc(t.sign) : '<span class="muted">—</span>' },
+      { key:'stockNo', label:'入库单号 / 库位', width:170,
+        render:t => t.stockNo ? `<span class="mono">${t.stockNo}</span><span class="cell-sub">${esc(t.location)} · ${esc(t.keeper)}</span>` : '<span class="muted">—</span>' }
+    ],
+    actions: t => tab === '收货登记'
+      ? (canReceive ? `<button class="act" data-act="receive">${t.status === '部分收货' ? '继续收货' : '收货登记'}</button>` : '<span class="act muted">无收货权限</span>')
+      : (canStock ? '<button class="act" data-act="stock">入库登记</button>' : '<span class="act muted">无入库权限</span>'),
+    onAction(act, t) {
+      if (act === 'receive') openReceiveModal(t);
+      if (act === 'stock') openStockModal(t);
+    }
+  });
+
+  $$('.tab', view).forEach(el => el.addEventListener('click', () => {
+    STATE.inboundTab = el.dataset.inb; route();
+  }));
+  $('#ib-refresh').addEventListener('click', () => { toast('已刷新待办'); route(); });
+}
+ROUTES.inbound = {
+  group:'采购执行', title:'收货 / 入库',
+  desc:'收货登记与入库登记，库管与采购协同处理',
+  render: renderInbound
+};
+
+/* =========================================================================
+   13. 页面：角色权限配置
+   ========================================================================= */
+function renderPerm(view) {
+  view.innerHTML = `
+    <div class="alert alert-warn">
+      ${icon('info', 14)}
+      <div><b>权限变更需谨慎：</b>改动即时生效并写入审计日志；管理员导出台账需额外二级授权，授权记录单独留痕。</div>
+    </div>
+    <div class="card mb12">
+      <div class="toolbar">
+        <button class="btn btn-primary" id="pm-save">保存权限矩阵</button>
+        <span class="tool-hint">6 类角色 × ${CAPS.length} 项能力</span>
+        <span class="spacer"></span>
+        <label class="switch ${ADMIN_EXPORT_AUTH ? 'on' : ''}" id="pm-admin-export"><i></i>管理员导出授权</label>
+      </div>
+      <div class="table-wrap">
+        <table class="matrix">
+          <thead><tr><th style="width:170px">能力项</th>
+            ${ROLE_KEYS.map(k => `<th>${ROLES[k].name}</th>`).join('')}</tr></thead>
+          <tbody>
+            ${CAPS.map(c => `<tr><td>${c}</td>
+              ${ROLE_KEYS.map(k => `<td><input type="checkbox" data-role="${k}" data-cap="${c}" ${PERM[k][c] ? 'checked' : ''}></td>`).join('')}
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-hd"><h3>临时授权</h3><div class="extra">到期自动回收，最长 90 天</div></div>
+      <div class="form-card">
+        <div class="form-grid">
+          <div class="form-item"><label>授权角色</label>
+            <select class="select" id="pm-temp-role">${ROLE_KEYS.map(k => `<option value="${k}">${ROLES[k].name}</option>`).join('')}</select></div>
+          <div class="form-item"><label>到期日期</label><input class="input" type="date" id="pm-temp-date" value="2026-12-31"></div>
+          <div class="form-item full"><label>授权说明</label>
+            <input class="input" id="pm-temp-note" placeholder="如：年末盘点期间临时开放入库登记能力"></div>
+        </div>
+        <div style="margin-top:12px"><button class="btn" id="pm-temp-save">生成临时授权</button></div>
+      </div>
+    </div>`;
+
+  $('#pm-save').addEventListener('click', () => {
+    $$('.matrix input[type="checkbox"]').forEach(cb => { PERM[cb.dataset.role][cb.dataset.cap] = cb.checked; });
+    ROLE_KEYS.forEach(k => { ROLES[k].caps = CAPS.filter(c => PERM[k][c]); });
+    writeAudit('权限变更', '角色权限矩阵', '手动调整并保存');
+    toast('权限矩阵已保存，即时生效');
+  });
+  const sw = $('#pm-admin-export');
+  sw.addEventListener('click', e => {
+    e.preventDefault();
+    ADMIN_EXPORT_AUTH = !ADMIN_EXPORT_AUTH;
+    sw.classList.toggle('on', ADMIN_EXPORT_AUTH);
+    writeAudit('导出授权', '管理员导出权限', ADMIN_EXPORT_AUTH ? '已授权' : '已回收');
+    toast(ADMIN_EXPORT_AUTH ? '管理员导出已授权，操作将留痕' : '管理员导出授权已回收', 'warn');
+  });
+  $('#pm-temp-save').addEventListener('click', () => {
+    const role = $('#pm-temp-role').value;
+    const date = $('#pm-temp-date').value;
+    const note = $('#pm-temp-note').value.trim();
+    if (!note) { toast('请填写授权说明', 'error'); return; }
+    writeAudit('临时授权', ROLES[role].name, `到期 ${date}；${note}`);
+    toast(`已为「${ROLES[role].name}」生成临时授权，${date} 自动回收`);
+  });
+}
+ROUTES.perm = {
+  group:'权限配置', title:'角色权限配置',
+  desc:'六类角色 × 能力项矩阵，支持临时授权到期回收',
+  render: renderPerm
+};
+
+/* =========================================================================
+   14. 页面：审批流配置 / 金额分档
+   ========================================================================= */
+function renderFlow(view) {
+  const invalid = FLOW_NODES.filter(n => !n.people.length || !n.role);
+  view.innerHTML = `
+    <div class="alert ${invalid.length ? 'alert-danger' : 'alert-info'}">
+      ${icon('info', 14)}
+      <div>${invalid.length
+        ? `<b>完整性校验未通过：</b>${invalid.map(n => '「' + n.name + '」未绑定审批人员').join('、')}，请补全后再启用。`
+        : '完整性校验通过：节点顺序固定、角色均已绑定人员。'}</div>
+    </div>
+    <div class="card mb12">
+      <div class="card-hd"><h3>节点顺序与审批角色</h3><div class="extra">固定顺序，不可自由流转</div></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th style="width:54px">顺序</th><th style="width:180px">节点名称</th><th style="width:110px">审批角色</th>
+            <th>绑定人员</th><th style="width:150px">生效条件</th><th style="width:110px">校验</th><th style="width:150px" class="ta-r">操作</th></tr></thead>
+          <tbody>
+            ${FLOW_NODES.map((n, i) => `<tr>
+              <td class="num">${i + 1}</td>
+              <td>${esc(n.name)}</td>
+              <td><span class="tag tag-blue">${esc(n.role)}</span></td>
+              <td>${n.people.length ? n.people.map(esc).join('、') : '<span style="color:#d03050">未绑定人员</span>'}</td>
+              <td class="muted">${esc(n.cond)}</td>
+              <td>${n.people.length ? '<span class="tag tag-green">通过</span>' : '<span class="tag tag-red">缺失</span>'}</td>
+              <td class="ta-r">
+                <button class="act" data-move="up" data-id="${n.id}">上移</button>
+                <button class="act" data-move="down" data-id="${n.id}">下移</button>
+                <button class="act" data-edit="${n.id}">编辑</button>
+              </td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+      <div style="padding:10px 14px;border-top:1px solid #f0f3f7;font-size:11px;color:#909399">
+        边界规则：金额恰好等于阈值归低档（≤ 归低档）；超预算 ≥ 1 次仅追加一个财务复核节点，不重复追加。
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-hd"><h3>配置变更说明</h3></div>
+      <div style="padding:12px 16px;font-size:12px;color:#606b7a;line-height:1.9">
+        1. 审批流修改仅对<b>新提交</b>单据生效，在途单据沿用提交时的链路快照。<br>
+        2. 删除节点前需确认该节点无在途单据，否则将被系统拦截。<br>
+        3. 角色必须绑定至少 1 名人员，否则整体校验失败、无法启用。
+      </div>
+    </div>`;
+
+  $$('[data-move]', view).forEach(btn => btn.addEventListener('click', () => {
+    const idx = FLOW_NODES.findIndex(n => n.id === btn.dataset.id);
+    const to = btn.dataset.move === 'up' ? idx - 1 : idx + 1;
+    if (to < 0 || to >= FLOW_NODES.length) { toast('已到达边界', 'warn'); return; }
+    const [node] = FLOW_NODES.splice(idx, 1);
+    FLOW_NODES.splice(to, 0, node);
+    writeAudit('审批流变更', node.name, '调整节点顺序');
+    toast('节点顺序已调整');
+    route();
+  }));
+  $$('[data-edit]', view).forEach(btn => btn.addEventListener('click', () => {
+    const n = FLOW_NODES.find(x => x.id === btn.dataset.edit);
+    const fields = [
+      { key:'name', label:'节点名称', required:true },
+      { key:'role', label:'审批角色', type:'select', options:['部门负责人','财务','采购员','仓管'] },
+      { key:'person', label:'绑定人员', type:'select', options:PEOPLE.map(p => [p.name, `${p.name}（${p.role}）`]), required:true },
+      { key:'cond', label:'生效条件', full:true }
+    ];
+    openModal({
+      title:'编辑审批节点', width:520,
+      body: formHTML(fields, { name:n.name, role:n.role, person:n.people[0] || '', cond:n.cond }),
+      onOk(wrap) {
+        if (!checkRequired(wrap, fields)) return false;
+        const d = readForm(wrap);
+        if (d.role === '财务' && d.person.indexOf('陈静') === -1 && d.person.indexOf('赵启明') === -1) {
+          toast('所选人员角色与「财务」不匹配，请重新选择', 'error'); return false;
+        }
+        n.name = d.name; n.role = d.role; n.people = [d.person]; n.cond = d.cond;
+        writeAudit('审批流变更', n.name, '更新角色/人员/条件');
+        toast('节点已保存');
+        route();
+      }
+    });
+  }));
+}
+ROUTES.flow = {
+  group:'权限配置', title:'审批流配置',
+  desc:'固定节点顺序与角色绑定，完整性校验不通过不可启用',
+  render: renderFlow
+};
+
+function renderTiers(view) {
+  const t1 = TIERS[0].max, t2 = TIERS[1].max, t3 = TIERS[2].max;
+  view.innerHTML = `
+    <div class="alert alert-warn">
+      ${icon('info', 14)}<div>分档阈值修改<b>仅对新提交单据生效</b>，在途单据沿用提交时的金额分档快照。边界规则：恰好等于阈值归低档（≤ 归低档）。</div>
+    </div>
+    <div class="card mb12">
+      <div class="card-hd"><h3>金额分档阈值</h3><div class="extra">¥ 元 · 两位小数</div></div>
+      <div class="form-card">
+        <div class="form-grid" style="grid-template-columns:1fr 1fr 1fr">
+          <div class="form-item"><label>第一档上限（≤）</label><input class="input" id="tr-1" type="number" value="${t1}"></div>
+          <div class="form-item"><label>第二档上限（≤）</label><input class="input" id="tr-2" type="number" value="${t2}"></div>
+          <div class="form-item"><label>第三档上限（≤）</label><input class="input" id="tr-3" type="number" value="${t3}"></div>
+        </div>
+        <div style="margin-top:12px;display:flex;gap:8px">
+          <button class="btn btn-primary" id="tr-save">保存阈值</button>
+          <button class="btn" id="tr-reset">恢复默认</button>
+          <span class="muted" style="align-self:center;font-size:11px">当前：${money(t1)} / ${money(t2)} / ${money(t3)}</span>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-hd"><h3>分档与审批节点预览</h3><div class="extra">≤ 归低档</div></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th style="width:190px">金额区间</th><th>审批节点链路</th><th style="width:120px">终审人</th></tr></thead>
+          <tbody>
+            ${TIERS.map((t, i) => `<tr>
+              <td><b>${i === 0 ? `≤ ${money(t1)}` : i === 3 ? `> ${money(t3)}` : `${money(i === 1 ? t1 : t2)} &lt; 金额 ≤ ${money(i === 1 ? t2 : t3)}`}</b></td>
+              <td>${t.nodes.map((n, j) => `${j + 1}. ${n}`).join(' <span style="color:#c0c8d4">→</span> ')}</td>
+              <td>${t.nodes[t.nodes.length - 1]}</td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+      <div style="padding:10px 14px;border-top:1px solid #f0f3f7;font-size:11px;color:#909399">
+        追加节点说明：超预算且原链路不含财务负责人时，追加「超预算复核」；已含则不重复追加。
+      </div>
+    </div>`;
+
+  $('#tr-save').addEventListener('click', () => {
+    const a = Number($('#tr-1').value), b = Number($('#tr-2').value), c = Number($('#tr-3').value);
+    if (!(a > 0 && b > a && c > b)) { toast('阈值需逐档递增，且均大于 0', 'error'); return; }
+    TIERS[0].max = a; TIERS[1].max = b; TIERS[1].min = a; TIERS[2].max = c; TIERS[2].min = b; TIERS[3].min = c;
+    TIERS[0].label = `≤ ${money(a)}`;
+    writeAudit('金额分档变更', `${a}/${b}/${c}`, '仅对新提交单据生效');
+    toast('阈值已保存，仅对新提交单据生效');
+    route();
+  });
+  $('#tr-reset').addEventListener('click', () => {
+    TIERS[0].max = 1000; TIERS[1].max = 5000; TIERS[2].max = 10000;
+    TIERS[1].min = 1000; TIERS[2].min = 5000; TIERS[3].min = 10000;
+    toast('已恢复默认阈值');
+    route();
+  });
+}
+ROUTES.tiers = {
+  group:'权限配置', title:'金额分档',
+  desc:'1,000 / 5,000 / 10,000 三档阈值，同一金额归低档',
+  render: renderTiers
+};
+
+/* =========================================================================
+   15. 页面：角色人员 / 重复检测 / 组织导入
+   ========================================================================= */
+const ROLE_BINDINGS = [
+  { role:'部门负责人', dept:'所属部门', scope:'全部金额', people:'王芳' },
+  { role:'财务复核', dept:'财务部', scope:'> ¥1,000', people:'陈静' },
+  { role:'财务负责人', dept:'财务部', scope:'> ¥5,000 或超预算', people:'赵启明' },
+  { role:'总经理', dept:'总部', scope:'> ¥10,000', people:'刘建国' }
+];
+
+function renderConfigRole(view) {
+  const tab = STATE.cfgTab || '审批角色人员';
+  const tabs = ['审批角色人员','重复检测配置','组织架构导入'];
+  view.innerHTML = `
+    <div class="card mb12">
+      <div class="tabs">${tabs.map(t => `<div class="tab ${t === tab ? 'active' : ''}" data-cfg="${t}">${t}</div>`).join('')}</div>
+      <div id="cfg-body"></div>
+    </div>`;
+  const body = $('#cfg-body');
+
+  if (tab === '审批角色人员') {
+    body.innerHTML = `
+      <div class="toolbar">
+        <span class="tool-hint">角色与生效部门、金额范围绑定；修改后仅新提交单据生效</span>
+        <span class="spacer"></span>
+        <button class="btn btn-sm" id="rb-add">新增绑定</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th style="width:130px">审批角色</th><th style="width:130px">生效部门</th><th>生效金额范围</th><th style="width:180px">绑定人员</th><th style="width:80px" class="ta-r">操作</th></tr></thead>
+          <tbody>${ROLE_BINDINGS.map((b, i) => `<tr>
+            <td><span class="tag tag-blue">${b.role}</span></td>
+            <td>${b.dept}</td><td class="muted">${b.scope}</td><td>${esc(b.people)}</td>
+            <td class="ta-r"><button class="act" data-rb="${i}">编辑</button></td></tr>`).join('')}
+          </tbody>
+        </table>
+      </div>`;
+    $$('[data-rb]', body).forEach(btn => btn.addEventListener('click', () => {
+      const b = ROLE_BINDINGS[Number(btn.dataset.rb)];
+      const fields = [
+        { key:'role', label:'审批角色', type:'select', options:['部门负责人','财务复核','财务负责人','总经理'] },
+        { key:'dept', label:'生效部门', type:'select', options:DEPTS },
+        { key:'scope', label:'生效金额范围', placeholder:'如 > ¥5,000' },
+        { key:'person', label:'绑定人员', type:'select', options:PEOPLE.map(p => p.name), required:true }
+      ];
+      openModal({
+        title:'编辑角色绑定', width:520,
+        body: formHTML(fields, { role:b.role, dept:b.dept, scope:b.scope, person:b.people }),
+        onOk(wrap) {
+          if (!checkRequired(wrap, fields)) return false;
+          const d = readForm(wrap);
+          b.role = d.role; b.dept = d.dept; b.scope = d.scope; b.people = d.person;
+          writeAudit('角色人员绑定', d.role, `${d.dept} / ${d.scope} / ${d.person}`);
+          toast('角色绑定已保存');
+          route();
+        }
+      });
+    }));
+    $('#rb-add').addEventListener('click', () => toast('演示版已内置 4 个角色绑定，可通过「编辑」调整人员', 'warn'));
+
+  } else if (tab === '重复检测配置') {
+    body.innerHTML = `
+      <div class="form-card">
+        <div class="sec-title">重复单据检测</div>
+        <div class="form-grid">
+          <div class="form-item"><label>检测时间窗口</label>
+            <select class="select" id="dup-window">${['3 天','7 天','15 天','30 天'].map(w => `<option ${w === DUP_CONFIG.window ? 'selected' : ''}>${w}</option>`).join('')}</select></div>
+          <div class="form-item"><label>金额浮动比例</label>
+            <input class="input" id="dup-tol" type="number" value="${DUP_CONFIG.tolerance}" min="0" max="50">
+            <span class="hint">单位 %，金额在 ± 浮动范围内视为疑似重复</span></div>
+          <div class="form-item full"><label>匹配维度</label>
+            <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:2px">
+              ${['供应商','品类','金额','申请人'].map(x => `<label style="display:flex;gap:5px;align-items:center;font-size:12px">
+                <input type="checkbox" class="chk" data-dim="${x}" ${DUP_CONFIG.dimensions.indexOf(x) > -1 ? 'checked' : ''}>${x}</label>`).join('')}
+            </div></div>
+          <div class="form-item"><label>事由相似度阈值</label>
+            <input class="input" id="dup-sim" type="number" step="0.01" min="0" max="1" value="${DUP_CONFIG.similarity}"></div>
+          <div class="form-item"><label>是否阻断提交</label>
+            <label class="switch ${DUP_CONFIG.block ? 'on' : ''}" id="dup-block" style="height:30px"><i></i>${DUP_CONFIG.block ? '疑似重复直接阻断' : '仅提示，不阻断'}</label></div>
+        </div>
+        <div class="alert alert-info" style="margin-top:12px">${icon('info', 14)}
+          <div>命中规则时在提交确认弹窗展示「重复单据提示」；开启阻断后需勾选「仍然提交」方可继续。</div></div>
+        <div style="margin-top:10px"><button class="btn btn-primary" id="dup-save">保存配置</button></div>
+      </div>`;
+    $('#dup-block').addEventListener('click', e => {
+      e.preventDefault();
+      DUP_CONFIG.block = !DUP_CONFIG.block;
+      route();
+    });
+    $('#dup-save').addEventListener('click', () => {
+      DUP_CONFIG.window = $('#dup-window').value;
+      DUP_CONFIG.tolerance = Number($('#dup-tol').value) || 0;
+      DUP_CONFIG.similarity = Number($('#dup-sim').value) || 0.85;
+      DUP_CONFIG.dimensions = $$('[data-dim]:checked', body).map(i => i.dataset.dim);
+      writeAudit('重复检测配置', DUP_CONFIG.window, `维度 ${DUP_CONFIG.dimensions.join('/')}；浮动 ±${DUP_CONFIG.tolerance}%`);
+      toast('重复检测配置已保存');
+    });
+
+  } else {
+    body.innerHTML = `
+      <div class="toolbar">
+        <button class="btn btn-primary" id="org-tpl">${icon('download', 13)}下载导入模板</button>
+        <button class="btn" id="org-upload">${icon('upload', 13)}上传组织架构</button>
+        <span class="tool-hint">支持 .xlsx / .csv，单次 ≤ 2,000 行</span>
+      </div>
+      <div style="padding:12px 14px">
+        <div class="alert alert-warn" style="margin-bottom:10px">${icon('info', 14)}
+          <div><b>预校验失败 2 条</b>：以下记录未导入，请修正后重新上传；其余 12 条已成功写入。</div></div>
+        <table>
+          <thead><tr><th style="width:80px">行号</th><th style="width:220px">部门路径</th><th>失败原因</th></tr></thead>
+          <tbody>${ORG_FAILS.map(f => `<tr><td class="num">${f.row}</td><td>${esc(f.dept)}</td>
+            <td style="color:#c02447">${esc(f.reason)}</td></tr>`).join('')}</tbody>
+        </table>
+      </div>
+      <div style="padding:0 14px 14px;font-size:11px;color:#909399">
+        模板字段：部门编码 / 部门名称 / 上级部门编码 / 负责人工号 / 生效日期。导入成功后可在此页面核对人员与部门绑定关系。
+      </div>`;
+    $('#org-tpl').addEventListener('click', () => {
+      exportCSV('组织架构导入模板.csv', ['部门编码','部门名称','上级部门编码','负责人工号','生效日期'],
+        [['D-1001','行政部','D-1000','EMP-0021','2026-12-01'], ['D-1002','财务部','D-1000','EMP-0033','2026-12-01']]);
+      toast('模板已下载');
+    });
+    $('#org-upload').addEventListener('click', () => {
+      toast('演示环境：已模拟上传，预校验失败 2 条', 'warn');
+    });
+  }
+
+  $$('.tab', view).forEach(t => t.addEventListener('click', () => {
+    STATE.cfgTab = t.dataset.cfg; route();
+  }));
+}
+ROUTES['config-role'] = {
+  group:'权限配置', title:'角色人员 / 重复检测',
+  desc:'审批角色人员绑定、重复单据检测与组织架构导入',
+  render: renderConfigRole
+};
+
+/* =========================================================================
+   16. 页面：账号管理 / 审计日志 / 消息中心
+   ========================================================================= */
+function renderAccounts(view) {
+  view.innerHTML = `
+    <div class="card mb12">
+      <div class="toolbar" style="border-bottom:1px solid #f0f3f7">
+        <select class="select" id="ac-role" style="width:140px"><option value="">全部角色</option>
+          ${ROLE_KEYS.map(k => `<option>${ROLES[k].name}</option>`).join('')}</select>
+        <select class="select" id="ac-status" style="width:110px"><option value="">全部状态</option><option>启用</option><option>停用</option></select>
+        <input class="input" id="ac-kw" placeholder="账号 / 姓名 / 手机号" style="width:210px">
+        <button class="btn btn-primary" id="ac-search">${icon('search', 13)}查询</button>
+        <button class="btn" id="ac-reset">重置</button>
+        <span class="spacer"></span>
+        <span class="tool-hint">管理员导出授权：<b style="color:${ADMIN_EXPORT_AUTH ? '#18a058' : '#d03050'}">${ADMIN_EXPORT_AUTH ? '已授权' : '未授权'}</b></span>
+      </div>
+      <div id="ac-tbl"></div>
+    </div>`;
+
+  const table = new DataTable($('#ac-tbl'), {
+    rowKey:'account', rows:ACCOUNTS, pageSize:10,
+    columns: [
+      { key:'account', label:'账号', width:110, render:a => `<span class="mono">${a.account}</span>` },
+      { key:'name', label:'姓名', width:90 },
+      { key:'role', label:'角色', width:110, render:a => `<span class="tag tag-blue">${a.role}</span>` },
+      { key:'dept', label:'部门', width:100 },
+      { key:'phone', label:'手机号', width:120, render:a => `<span class="mono">${a.phone}</span>` },
+      { key:'status', label:'状态', width:74, render:a => `<span class="tag tag-${a.status === '启用' ? 'green' : 'gray'} tag-dot">${a.status}</span>` },
+      { key:'last', label:'最近登录', width:130, render:a => `<span class="muted">${a.last}</span>` }
+    ],
+    actions: a => `<button class="act" data-act="toggle">${a.status === '启用' ? '停用' : '启用'}</button>
+      <button class="act" data-act="reset">重置密码</button>`,
+    onAction(act, a) {
+      if (act === 'toggle') {
+        confirmAction({
+          title: a.status === '启用' ? '停用账号' : '启用账号', danger: a.status === '启用', okText:'确认',
+          text: `确认${a.status === '启用' ? '停用' : '启用'}账号「${a.account}」？`,
+          onOk() {
+            a.status = a.status === '启用' ? '停用' : '启用';
+            writeAudit('账号状态变更', a.account, '状态：' + a.status);
+            toast('账号已' + a.status);
+            route();
+          }
+        });
+      } else {
+        writeAudit('重置密码', a.account, '系统生成临时密码并短信通知');
+        toast('已重置密码，临时密码已发送至 ' + a.phone);
+      }
+    }
+  });
+
+  const apply = () => {
+    const role = $('#ac-role').value, st = $('#ac-status').value, kw = $('#ac-kw').value.trim().toLowerCase();
+    const rows = ACCOUNTS.filter(a => (!role || a.role === role) && (!st || a.status === st) &&
+      (!kw || (a.account + ' ' + a.name + ' ' + a.phone).toLowerCase().indexOf(kw) > -1));
+    table.setRows(rows);
+  };
+  apply();
+  $('#ac-search').addEventListener('click', apply);
+  $('#ac-reset').addEventListener('click', () => { $('#ac-role').value = ''; $('#ac-status').value = ''; $('#ac-kw').value = ''; apply(); });
+}
+ROUTES.accounts = {
+  group:'权限配置', title:'账号管理',
+  desc:'账号启停、角色归属与密码重置',
+  render: renderAccounts
+};
+
+function renderAudit(view) {
+  const actions = Array.from(new Set(AUDIT_LOGS.map(a => a.action)));
+  view.innerHTML = `
+    <div class="card mb12">
+      <div class="toolbar" style="border-bottom:1px solid #f0f3f7">
+        <select class="select" id="au-action" style="width:150px"><option value="">全部操作</option>
+          ${actions.map(a => `<option>${a}</option>`).join('')}</select>
+        <select class="select" id="au-result" style="width:120px"><option value="">全部结果</option>
+          <option>成功</option><option>处理中</option><option>待授权</option><option>部分成功</option></select>
+        <input class="input" id="au-kw" placeholder="操作人 / 对象 / 说明" style="width:220px">
+        <button class="btn btn-primary" id="au-search">${icon('search', 13)}查询</button>
+        <button class="btn" id="au-reset">重置</button>
+        <span class="spacer"></span>
+        <button class="btn" id="au-export">${icon('download', 13)}导出审计日志</button>
+      </div>
+      <div class="alert alert-info" style="margin:10px 14px 0">${icon('info', 14)}
+        <div>导出与删除操作全部留痕；日志不可编辑、保留 180 天。管理员导出需单独授权，授权行为同样记录在案。</div></div>
+      <div id="au-tbl" style="margin-top:8px"></div>
+    </div>`;
+
+  const table = new DataTable($('#au-tbl'), {
+    rowKey:'log_id', rows:AUDIT_LOGS, pageSize:10,
+    columns: [
+      { key:'log_id', label:'日志 ID', width:146, render:a => `<span class="mono">${a.log_id}</span>` },
+      { key:'time', label:'时间', width:132 },
+      { key:'user', label:'操作人', width:96 },
+      { key:'action', label:'操作类型', width:110, render:a => `<span class="tag tag-blue">${a.action}</span>` },
+      { key:'target', label:'操作对象', width:190, render:a => `<span class="ellipsis" style="max-width:180px" title="${esc(a.target)}">${esc(a.target)}</span>` },
+      { key:'result', label:'结果', width:84, render:a => `<span class="tag tag-${a.result === '成功' ? 'green' : a.result === '待授权' ? 'orange' : 'gray'} tag-dot">${a.result}</span>` },
+      { key:'detail', label:'说明', render:a => `<span class="ellipsis" style="max-width:280px" title="${esc(a.detail)}">${esc(a.detail)}</span>` }
+    ]
+  });
+
+  const apply = () => {
+    const act = $('#au-action').value, res = $('#au-result').value, kw = $('#au-kw').value.trim().toLowerCase();
+    table.setRows(AUDIT_LOGS.filter(a => (!act || a.action === act) && (!res || a.result === res) &&
+      (!kw || (a.user + ' ' + a.target + ' ' + a.detail).toLowerCase().indexOf(kw) > -1)));
+  };
+  apply();
+  $('#au-search').addEventListener('click', apply);
+  $('#au-reset').addEventListener('click', () => { $('#au-action').value = ''; $('#au-result').value = ''; $('#au-kw').value = ''; apply(); });
+  $('#au-export').addEventListener('click', () => {
+    writeAudit('导出审计日志', 'audit.json', '导出当前筛选结果');
+    exportCSV('审计日志.csv', ['日志 ID','时间','操作人','操作类型','操作对象','结果','说明'],
+      table.rows.map(a => [a.log_id, a.time, a.user, a.action, a.target, a.result, a.detail]));
+    toast('审计日志已导出');
+  });
+}
+ROUTES.audit = {
+  group:'权限配置', title:'审计日志',
+  desc:'导出、删除、权限变更全留痕，不可编辑',
+  render: renderAudit
+};
+
+function renderMessages(view) {
+  const tab = STATE.msgTab || '全部';
+  const types = ['待审批','已通过','被驳回','超预算预警','入库提醒','系统通知'];
+  const base = tab === '未读' ? MESSAGES.filter(m => !m.read) : MESSAGES;
+  view.innerHTML = `
+    <div class="card mb12">
+      <div class="tabs">
+        <div class="tab ${tab === '全部' ? 'active' : ''}" data-mtab="全部">全部<span class="cnt">${MESSAGES.length}</span></div>
+        <div class="tab ${tab === '未读' ? 'active' : ''}" data-mtab="未读">未读<span class="cnt">${MESSAGES.filter(m => !m.read).length}</span></div>
+      </div>
+      <div class="toolbar">
+        <button class="btn btn-primary" id="ms-allread">全部标记已读</button>
+        <select class="select" id="ms-type" style="width:140px"><option value="">全部类型</option>${types.map(t => `<option>${t}</option>`).join('')}</select>
+        <span class="tool-hint" id="ms-count"></span>
+        <span class="spacer"></span>
+        <button class="btn btn-ghost" id="ms-refresh">${icon('refresh', 13)}刷新</button>
+      </div>
+      <div id="ms-tbl"></div>
+    </div>`;
+
+  const table = new DataTable($('#ms-tbl'), {
+    rowKey:'msg_id', rows:base, pageSize:10,
+    rowClass: m => m.read ? '' : 'row-risk',
+    columns: [
+      { key:'read', label:'', width:34, render:m => m.read ? '<span style="color:#cfd6e0">●</span>' : '<span style="color:#d03050">●</span>' },
+      { key:'type', label:'类型', width:104, render:m => `<span class="tag tag-${m.type === '待审批' ? 'blue' : m.type === '被驳回' ? 'red' : m.type === '超预算预警' ? 'orange' : m.type === '已通过' ? 'green' : 'gray'}">${m.type}</span>` },
+      { key:'title', label:'标题', width:230, render:m => `<span style="font-weight:${m.read ? 400 : 600}">${esc(m.title)}</span>` },
+      { key:'content', label:'内容', render:m => `<span class="ellipsis" style="max-width:340px" title="${esc(m.content)}">${esc(m.content)}</span>` },
+      { key:'time', label:'时间', width:132, render:m => `<span class="muted">${m.time}</span>` }
+    ],
+    actions: m => `${m.doc ? '<button class="act" data-act="doc">查看单据</button>' : ''}
+      ${m.read ? '' : '<button class="act" data-act="read">标记已读</button>'}`,
+    onAction(act, m) {
+      if (act === 'read') {
+        m.read = true; updateUnread(); toast('已标记为已读'); route();
+      } else if (act === 'doc') {
+        const d = DOCS.find(x => x.id === m.doc);
+        m.read = true; updateUnread();
+        if (d) openDocDrawer(d); else toast('关联单据已归档或不存在', 'warn');
+      }
+    }
+  });
+
+  const apply = () => {
+    const type = $('#ms-type').value;
+    const rows = (tab === '未读' ? MESSAGES.filter(m => !m.read) : MESSAGES)
+      .filter(m => !type || m.type === type);
+    table.setRows(rows);
+    $('#ms-count').innerHTML = `共 <b>${rows.length}</b> 条 · 未读 <b style="color:#d03050">${MESSAGES.filter(m => !m.read).length}</b> 条`;
+  };
+  apply();
+
+  $$('.tab', view).forEach(t => t.addEventListener('click', () => { STATE.msgTab = t.dataset.mtab; route(); }));
+  $('#ms-type').addEventListener('change', apply);
+  $('#ms-refresh').addEventListener('click', () => { toast('已刷新消息'); route(); });
+  $('#ms-allread').addEventListener('click', () => {
+    MESSAGES.forEach(m => { m.read = true; });
+    updateUnread();
+    toast('全部消息已标记为已读');
+    route();
+  });
+}
+ROUTES.messages = {
+  group:'消息提醒', title:'消息中心',
+  desc:'六类消息：待审批 / 已通过 / 被驳回 / 超预算预警 / 入库提醒 / 系统通知',
+  render: renderMessages
+};
+
+/* =========================================================================
+   17. 启动
+   ========================================================================= */
 function updateUnread() {
-  const n = unreadMsgCount();
+  const n = MESSAGES.filter(m => !m.read).length;
   const dot = $('#unread-dot');
-  dot.textContent = fmtBadge(n);
+  dot.textContent = n;
   dot.style.display = n ? 'block' : 'none';
   const badge = $('#side-menu .menu-item[data-page="messages"] .badge');
-  if (badge) { badge.textContent = fmtBadge(n); badge.style.display = n ? 'inline-flex' : 'none'; }
+  if (badge) { badge.textContent = n; badge.style.display = n ? 'inline-flex' : 'none'; }
   const apBadge = $('#side-menu .menu-item[data-page="approvals"] .badge');
   if (apBadge) {
     const p = pendingForRole().length;
-    apBadge.textContent = fmtBadge(p);
+    apBadge.textContent = p;
     apBadge.style.display = p ? 'inline-flex' : 'none';
   }
 }
@@ -2067,7 +3356,6 @@ function init() {
   });
   $('#role-btn').addEventListener('click', e => {
     e.stopPropagation();
-    if (!DEMO_MODE) { toast('正式环境不支持切换角色', 'warn'); return; }
     $('#role-menu').classList.toggle('open');
   });
   document.addEventListener('click', e => {
@@ -2079,4 +3367,6 @@ function init() {
   route();
 }
 init();
-</script></body></html>
+</script>
+</body>
+</html>
