@@ -1,0 +1,957 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>采购单据全流程管理系统 PRD 核心摘取</title>
+<style>
+:root{
+  --ink:#1a1d21;
+  --ink-2:#3d454e;
+  --muted:#6b7480;
+  --line:#dde2e6;
+  --line-soft:#eaeef1;
+  --paper:#f6f6f3;
+  --card:#ffffff;
+  --accent:#0e5a56;
+  --accent-soft:#e5f0ee;
+  --warn:#b45309;
+  --warn-soft:#fdf3e4;
+  --danger:#b42318;
+  --danger-soft:#fdeceb;
+  --s-draft:#8a8f98;
+  --s-run:#2563eb;
+  --s-pass:#12805c;
+  --s-reject:#c2410c;
+  --s-with:#b45309;
+  --s-in:#0f766e;
+  --s-file:#6b7280;
+  --s-void:#374151;
+  --radius:10px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  font-size:15px;
+  line-height:1.72;
+}
+a{color:var(--accent)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px}
+
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+
+/* header */
+.masthead{background:var(--card);border-bottom:1px solid var(--line);padding:40px 0 28px}
+.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+h1{font-size:clamp(24px,3.4vw,34px);line-height:1.28;margin:0 0 12px;letter-spacing:-.01em}
+.lede{max-width:74ch;color:var(--ink-2);margin:0 0 18px;font-size:15.5px}
+.meta{display:flex;flex-wrap:wrap;gap:8px 10px;font-size:12.5px;color:var(--muted)}
+.meta span{background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:3px 11px}
+
+/* nav */
+nav.toc{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+nav.toc ol{display:flex;gap:4px;list-style:none;margin:0;padding:8px 24px;overflow-x:auto;max-width:1180px;margin:0 auto}
+nav.toc a{display:block;white-space:nowrap;text-decoration:none;color:var(--ink-2);font-size:13px;padding:6px 11px;border-radius:6px}
+nav.toc a:hover{background:var(--accent-soft);color:var(--accent)}
+
+/* sections */
+main{padding:8px 0 72px}
+section.part{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:30px 32px 34px;margin:22px 0}
+.part-head{display:flex;gap:14px;align-items:baseline;border-bottom:1px solid var(--line-soft);padding-bottom:14px;margin-bottom:22px}
+.part-no{font-size:12px;font-weight:700;letter-spacing:.12em;color:var(--accent);background:var(--accent-soft);border-radius:5px;padding:4px 9px;flex:none;position:relative;top:-2px}
+h2{font-size:21px;margin:0;letter-spacing:-.005em}
+h3{font-size:16px;margin:30px 0 10px;padding-left:11px;border-left:3px solid var(--accent)}
+h3:first-of-type{margin-top:6px}
+h4{font-size:14px;margin:20px 0 8px;color:var(--ink-2)}
+p{margin:0 0 12px}
+ul,ol{margin:0 0 14px;padding-left:22px}
+li{margin:4px 0}
+strong{font-weight:600}
+
+.note{color:var(--muted);font-size:13.5px}
+.callout{border-left:3px solid var(--accent);background:var(--accent-soft);padding:12px 16px;border-radius:0 8px 8px 0;margin:14px 0;font-size:14px}
+.callout.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+.callout.danger{border-left-color:var(--danger);background:var(--danger-soft)}
+.callout p:last-child{margin-bottom:0}
+
+/* tables */
+.tw{overflow-x:auto;margin:10px 0 6px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:13.2px;line-height:1.6;min-width:620px}
+caption{caption-side:top;text-align:left;font-size:12.5px;color:var(--muted);padding:10px 14px 8px}
+th,td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--line-soft)}
+thead th{background:#f2f4f4;font-weight:600;color:var(--ink-2);white-space:nowrap;border-bottom:1px solid var(--line)}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover{background:#fafbfa}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.3px;background:#f1f3f3;border-radius:4px;padding:1px 5px}
+.tag{display:inline-block;font-size:11.5px;padding:1px 7px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+.t-ok{background:#e7f4ee;color:#0f6b4d;border-color:#c9e6d8}
+.t-warn{background:var(--warn-soft);color:var(--warn);border-color:#f0d9b5}
+.t-bad{background:var(--danger-soft);color:var(--danger);border-color:#f3cdc9}
+.t-info{background:#eaf0fd;color:#1d4ed8;border-color:#cfdcfb}
+
+/* state chips */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px;padding:0;list-style:none}
+.chips li{margin:0;font-size:12.5px;padding:4px 12px;border-radius:999px;color:#fff;background:var(--s-draft)}
+.c-draft{background:var(--s-draft)}
+.c-run{background:var(--s-run)}
+.c-pass{background:var(--s-pass)}
+.c-reject{background:var(--s-reject)}
+.c-with{background:var(--s-with)}
+.c-in{background:var(--s-in)}
+.c-file{background:var(--s-file)}
+.c-void{background:var(--s-void);text-decoration:line-through}
+
+/* figures */
+figure{margin:18px 0 6px}
+figure svg{display:block;width:100%;height:auto;max-width:100%}
+figcaption{font-size:12.5px;color:var(--muted);margin-top:8px}
+.dgm{background:#fbfcfc;border:1px solid var(--line);border-radius:8px;padding:14px 12px}
+.dgm text{font-family:inherit}
+
+/* scenario cards */
+.scn{border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin:16px 0;background:#fdfdfc}
+.scn h3{margin-top:0;border-left-color:var(--warn)}
+.scn dl{margin:0;display:grid;grid-template-columns:88px 1fr;gap:8px 14px;font-size:13.6px}
+.scn dt{color:var(--muted);font-size:12.8px}
+.scn dd{margin:0}
+@media (max-width:600px){
+  .scn dl{grid-template-columns:1fr;gap:2px 0}
+  .scn dt{margin-top:8px;font-weight:600}
+}
+
+/* grid cards */
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin:14px 0}
+.mini{border:1px solid var(--line);border-radius:9px;padding:14px 16px;background:#fdfdfc}
+.mini h4{margin:0 0 6px;color:var(--ink);font-size:13.5px}
+.mini p{margin:0;font-size:13.2px;color:var(--ink-2)}
+
+footer{border-top:1px solid var(--line);background:var(--card);padding:26px 0 40px;color:var(--muted);font-size:12.8px}
+footer p{margin:0 0 6px}
+.top{position:fixed;right:20px;bottom:20px;background:var(--accent);color:#fff;border:0;border-radius:999px;padding:10px 15px;font-size:13px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.14)}
+.top:hover{background:#0b4a47}
+
+@media (max-width:760px){
+  section.part{padding:22px 18px 26px}
+  .part-head{gap:10px}
+  .wrap{padding:0 14px}
+  body{font-size:14.5px}
+}
+
+@media print{
+  nav.toc,.top{display:none}
+  body{background:#fff;font-size:11.5pt}
+  section.part{border:0;padding:0;margin:0 0 18pt;break-inside:auto}
+  .part-head{break-after:avoid}
+  h2,h3{break-after:avoid}
+  table{font-size:9.5pt;min-width:0}
+  .tw{overflow:visible;border:1px solid #ccc}
+  figure,.scn{break-inside:avoid}
+  a{color:inherit;text-decoration:none}
+  @page{margin:14mm}
+}
+@media (prefers-reduced-motion:reduce){
+  *{scroll-behavior:auto !important;transition:none !important;animation:none !important}
+}
+html{scroll-behavior:smooth}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wrap">
+    <p class="eyebrow">PRD 摘取 · 需求评审用</p>
+    <h1>采购单据全流程管理系统：核心需求摘取</h1>
+    <p class="lede">从 V2.1 完整版 PRD 中抽取六块可直接进入评审与开发的内容：项目目标、角色与权限、单据状态流转与各状态可用操作、核心页面字段与校验规则，以及驳回回填、审批超时、撤回、作废四类重点异常场景，最后是衡量指标、风险与兼容说明。</p>
+    <div class="meta">
+      <span>来源：采购单据全流程管理系统 PRD V2.1（2026-11-27 修订）</span>
+      <span>摘取范围：第 2、3、4、6、7、10、12、14 章</span>
+      <span>未摘：第 5 章登录细则、第 8 章 AI 能力、附录 A/B</span>
+    </div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="章节导航">
+  <ol>
+    <li><a href="#p1">一 · 项目目标</a></li>
+    <li><a href="#p2">二 · 角色与权限</a></li>
+    <li><a href="#p3">三 · 状态流转</a></li>
+    <li><a href="#p4">四 · 页面字段与校验</a></li>
+    <li><a href="#p5">五 · 重点异常场景</a></li>
+    <li><a href="#p6">六 · 指标、风险与兼容</a></li>
+  </ol>
+</nav>
+
+<main class="wrap">
+
+<!-- ============ 一 ============ -->
+<section class="part" id="p1">
+  <div class="part-head">
+    <span class="part-no">01</span>
+    <h2>项目目标</h2>
+  </div>
+
+  <p><strong>一句话定位：</strong>为中型企业提供“申请—审批—台账—对账”单一数据源的采购单据全流程系统，并以 AI 作为提效辅助而非决策替代。</p>
+
+  <h3>业务现状：一笔单子 7 至 10 个工作日</h3>
+  <p>目标企业为员工 800 至 1500 人的中型企业，行政部门统一受理各部门非生产类采购需求，年度采购单据约 6,000 笔，单笔从数百元到数十万元。当前流程完全线下：纸质申请单 → 手写签名 → 询价比价 → 下单 → 纸质台账 → 财务凭票报销 → 月末手工对账。</p>
+  <p>一笔典型单据从提出需求到完成入库平均耗时 <strong>7 至 10 个工作日</strong>，其中真正用于业务动作的时间不足两天，其余消耗在等待签批、来回补材料、重复录入和归档查找上。同一笔单据的信息被录入三次（申请单、采购台账、财务台账），三份口径各不相同。</p>
+
+  <h3>七项核心问题与本期应对</h3>
+  <div class="tw">
+    <table>
+      <caption>表 1　问题清单（P1–P5 为流程性痛点，P6–P7 为隐性痛点，决定 AI 落点）</caption>
+      <thead>
+        <tr><th scope="col">编号</th><th scope="col">问题</th><th scope="col">涉及角色</th><th scope="col">业务影响</th><th scope="col">本期应对</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>P1</td><td>单据流转慢</td><td>全体</td><td>平均 7–10 个工作日，拖慢业务开展</td><td>线上审批与超时催办</td></tr>
+        <tr><td>P2</td><td>审批节点不透明</td><td>申请人</td><td>提交后不知在谁手上，反复询问</td><td>节点时间线、待办提醒</td></tr>
+        <tr><td>P3</td><td>预算核对依赖人工</td><td>负责人、财务</td><td>超预算在付款前才暴露，事后追责被动</td><td>提交时预算实时校验与分级拦截</td></tr>
+        <tr><td>P4</td><td>单据重复录入</td><td>申请人、采购、财务</td><td>同一信息录三遍，口径不一，错误率高</td><td>单一数据源、AI 识别回填</td></tr>
+        <tr><td>P5</td><td>单据难以追溯</td><td>财务、行政</td><td>无法按供应商、品类、金额检索历史单据</td><td>台账九维筛选与批量导出</td></tr>
+        <tr><td>P6</td><td>价格缺乏参照</td><td>负责人、采购</td><td>同类物资价格差异大，议价被动</td><td>AI 价格异常提示（只提示不拦截）</td></tr>
+        <tr><td>P7</td><td>拆单与合规风险事后发现</td><td>财务</td><td>通过拆单规避金额阈值，审计时集中暴露</td><td>AI 拆单嫌疑提示</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">P4、P6、P7 很少被用户主动提出，因为它们表现为“习惯了的麻烦”而非“明确的阻塞点”，但这三处正是 AI 能产生实际价值的位置——这也是系统把 AI 嵌进具体环节、而不做通用问答入口的原因。</p>
+
+  <h3>三条不可让渡的设计原则</h3>
+  <div class="grid">
+    <div class="mini">
+      <h4>1 · 单一数据源</h4>
+      <p>同一笔单据的金额、状态、附件只有一份主数据；申请、采购、财务三个视角是同一份数据的不同视图，禁止为不同角色维护独立台账。</p>
+    </div>
+    <div class="mini">
+      <h4>2 · 风险前置</h4>
+      <p>预算是否够、价格是否异常、是否疑似拆单，都在提交与审批环节判断，而不是等到付款或审计才发现。</p>
+    </div>
+    <div class="mini">
+      <h4>3 · AI 不决策</h4>
+      <p>AI 只做识别、提示与检索，不参与数值计算、不替代审批、不阻断主流程；任何 AI 结论均可被人工覆盖且留有记录。</p>
+    </div>
+  </div>
+
+  <h3>本期范围边界</h3>
+  <p>只覆盖<strong>非生产类物资采购</strong>一条业务线；不涉及生产性原材料、招投标、合同管理与供应商全生命周期管理，也不与 ERP 或财务系统做双向对接。判定原则：直接影响“从提出需求到完成对账”主链路的进 MVP，只优化周边体验或依赖外部系统的一律排除并写明理由。</p>
+  <p>已确认的本期收窄项：预算追加只记录意向、不线上追加；代理审批只支持管理员手工改派；组织架构只支持批量导入；<strong>不提供管理员强制撤回</strong>，如需变更处理人走改派流程（BR-906）。</p>
+</section>
+
+<!-- ============ 二 ============ -->
+<section class="part" id="p2">
+  <div class="part-head">
+    <span class="part-no">02</span>
+    <h2>角色与权限</h2>
+  </div>
+
+  <p>系统设<strong>六类业务角色</strong>，并在其上叠加<strong>三类审批角色</strong>（采购负责人、财务负责人、总经理）。审批角色按节点配置、不承担业务操作，不占用六类业务角色名额。角色划分依据不是部门归属，而是“对同一张单据拥有什么操作权、关心单据的哪个侧面”。</p>
+
+  <h3>角色定义与关注点</h3>
+  <div class="tw">
+    <table>
+      <caption>表 2　六类业务角色 + 三类审批角色</caption>
+      <thead>
+        <tr><th scope="col">角色</th><th scope="col">岗位代表</th><th scope="col">使用频次</th><th scope="col">核心任务</th><th scope="col">关键关注点</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>申请人</td><td>各部门行政接口人与业务骨干</td><td>每周 3–5 次</td><td>提出需求、填写申请、跟踪进度</td><td>填单快不快、进度是否可见</td></tr>
+        <tr><td>部门负责人</td><td>部门经理、总监</td><td>每周 5–10 次</td><td>审核需求必要性与预算占用</td><td>是否超预算、是否重复采购、价格是否合理</td></tr>
+        <tr><td>采购员（执行）</td><td>采购专员</td><td>每日</td><td>询价、下单、收货、入库登记</td><td>单据信息是否准确、能否追溯到申请来源</td></tr>
+        <tr><td>仓管</td><td>仓库管理员，或由行政兼任</td><td>每日（收货时段）</td><td>收货核对、登记入库、查看入库单</td><td>实物与单据是否一致、数量是否相符</td></tr>
+        <tr><td>财务</td><td>会计、财务主管</td><td>每日及月末集中</td><td>预算管控、发票核对、对账、付款</td><td>单据与发票是否一致、超支是否有据可查</td></tr>
+        <tr><td>系统管理员</td><td>IT 或行政主管</td><td>低频</td><td>组织架构、审批流、权限与预算科目配置</td><td>配置是否灵活、越权是否可控</td></tr>
+        <tr><td>采购负责人<span class="tag t-info">审批角色</span></td><td>叠加于采购业务角色</td><td>1,000 元以上单据 1 次</td><td>1,000 元以上采购节点审批</td><td>采购必要性与价格合理性</td></tr>
+        <tr><td>财务负责人<span class="tag t-info">审批角色</span></td><td>叠加于财务业务角色</td><td>5,000 元以上单据 1 次</td><td>5,000 元以上财务节点审批</td><td>预算合规、票据与凭证完整</td></tr>
+        <tr><td>总经理<span class="tag t-info">高管审批角色</span></td><td>按节点配置</td><td>低频</td><td>10,000 元以上终审</td><td>重大支出必要性与预算影响</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>角色权限矩阵</h3>
+  <p>权限分<strong>操作权限</strong>与<strong>数据权限</strong>两个层面。矩阵按下表锁定，任何临时授权须走审批并设有效期，到期自动回收。</p>
+  <div class="tw">
+    <table>
+      <caption>表 3　能力 × 角色（“—”表示该角色仅通过节点叠加获得审批权）</caption>
+      <thead>
+        <tr>
+          <th scope="col">能力</th><th scope="col">申请人</th><th scope="col">部门负责人</th><th scope="col">采购员</th><th scope="col">财务</th><th scope="col">管理员</th><th scope="col">仓管</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>创建申请</td><td>是</td><td>否</td><td>否</td><td>否</td><td>否</td><td>否</td></tr>
+        <tr><td>查看本人单据</td><td>是</td><td>是</td><td>是</td><td>是</td><td>否</td><td>是</td></tr>
+        <tr><td>查看本部门单据</td><td>否</td><td>本组织及以下（默认），可配置为本组织</td><td>是</td><td>是</td><td>否</td><td>否（仅入库单）</td></tr>
+        <tr><td>查看全公司单据</td><td>否</td><td>否</td><td>采购范围</td><td>是</td><td>仅审计授权</td><td>否</td></tr>
+        <tr><td>查看知会单据</td><td>仅本人被知会</td><td>仅本人被知会</td><td>仅本人被知会</td><td>仅本人被知会</td><td>否</td><td>仅本人被知会</td></tr>
+        <tr><td>执行审批</td><td>否</td><td>是</td><td>—</td><td>—</td><td>否</td><td>否</td></tr>
+        <tr><td>批量导出</td><td>否</td><td>否（独立授权）</td><td>否（独立授权）</td><td>否（独立授权）</td><td>否（独立授权）</td><td>否（独立授权）</td></tr>
+        <tr><td>台账全量访问</td><td>否</td><td>否</td><td>否</td><td>是</td><td>否</td><td>否</td></tr>
+        <tr><td>审批流与预算配置</td><td>否</td><td>否</td><td>否</td><td>否</td><td>是</td><td>否</td></tr>
+        <tr><td>角色权限配置</td><td>否</td><td>否</td><td>否</td><td>否</td><td>是</td><td>否</td></tr>
+        <tr><td>查看审计日志</td><td>否</td><td>否</td><td>否</td><td>是</td><td>是</td><td>否</td></tr>
+        <tr><td>登记入库</td><td>否</td><td>否</td><td>否</td><td>否</td><td>否</td><td>是</td></tr>
+        <tr><td>查看入库单</td><td>否</td><td>否</td><td>是</td><td>是</td><td>否</td><td>是</td></tr>
+        <tr><td>账号开通与停用</td><td>否</td><td>否</td><td>否</td><td>否</td><td>是</td><td>否</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>六条权限硬规则</h3>
+  <ul>
+    <li><strong>BR-226 数据范围：</strong>部门负责人默认为“本组织及以下全部层级”，管理员可配置为“仅本组织”；待办列表默认筛选“直达下级”，可切换“全部下级”。权限控制可见性，筛选控制展示优先级，二者分离。采购员、财务口径一致。</li>
+    <li><strong>BR-227 批量导出独立授权：</strong>不随任何角色默认授予，授权须同时绑定数据范围与有效期，到期自动回收、续期重新审批；每次导出记录导出人、时间、条数、字段范围。</li>
+    <li><strong>BR-228 采购员不代建：</strong>不得代他人创建采购申请，仅可编辑本人创建的草稿，避免申请人责任被转移、单据来源无法归属。</li>
+    <li><strong>BR-229 管理员边界：</strong>权限限于组织架构、账号、审批流、预算科目与权限配置，默认不开放单据明细、附件与金额查看；确需查看走临时授权，限时回收并留痕。把“能改配置”与“能看单据”两种权力分开。</li>
+    <li><strong>BR-230 附件原图下载：</strong>在线预览对所有有权查看该单据的角色开放；原图下载仅对财务与经授权审计角色开放，其他角色按钮置灰并提示“当前角色不可下载原图，请联系财务”。</li>
+    <li><strong>BR-231 越权统一返回：</strong>越权一律 403 并统一提示“当前账号无此操作权限”，不区分“无权限”与“不存在”，防止通过响应差异探测数据。</li>
+  </ul>
+</section>
+
+<!-- ============ 三 ============ -->
+<section class="part" id="p3">
+  <div class="part-head">
+    <span class="part-no">03</span>
+    <h2>单据状态流转与各状态可用操作</h2>
+  </div>
+
+  <p>单据状态是全部权限判断与操作可用性的依据，因此单独建模：共<strong>八个状态</strong>，任何时刻一张单据只能处于一个状态，状态变更必须写留痕。</p>
+
+  <ul class="chips" aria-label="八个状态的标签样式">
+    <li class="c-draft">草稿</li>
+    <li class="c-run">审批中</li>
+    <li class="c-pass">已通过</li>
+    <li class="c-reject">驳回</li>
+    <li class="c-with">已撤回</li>
+    <li class="c-in">已入库</li>
+    <li class="c-file">已归档</li>
+    <li class="c-void">已作废</li>
+  </ul>
+
+  <figure>
+    <div class="dgm">
+      <svg viewBox="0 0 960 300" role="img" aria-labelledby="fig1t fig1d">
+        <title id="fig1t">单据主链路与两条回退路径</title>
+        <desc id="fig1d">草稿提交后进入审批中，全部节点通过变为已通过，收货与入库后变为已入库，财务归档后成为终态；审批中任一节点驳回或申请人无通过节点时撤回，都会回到可编辑状态并重新提交。</desc>
+        <defs>
+          <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#4b5563"></path>
+          </marker>
+          <marker id="ahd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#b45309"></path>
+          </marker>
+        </defs>
+
+        <!-- 主链路 -->
+        <g>
+          <rect x="30" y="30" width="110" height="56" rx="8" fill="#f2f3f4" stroke="#c8ccd2"></rect>
+          <text x="85" y="55" text-anchor="middle" font-size="15" font-weight="600" fill="#1a1d21">草稿</text>
+          <text x="85" y="74" text-anchor="middle" font-size="11" fill="#6b7480">申请人</text>
+
+          <rect x="210" y="30" width="110" height="56" rx="8" fill="#e8effd" stroke="#a9c0f5"></rect>
+          <text x="265" y="55" text-anchor="middle" font-size="15" font-weight="600" fill="#1d4ed8">审批中</text>
+          <text x="265" y="74" text-anchor="middle" font-size="11" fill="#6b7480">审批人</text>
+
+          <rect x="400" y="30" width="110" height="56" rx="8" fill="#e6f4ee" stroke="#a8d8c4"></rect>
+          <text x="455" y="55" text-anchor="middle" font-size="15" font-weight="600" fill="#0f6b4d">已通过</text>
+          <text x="455" y="74" text-anchor="middle" font-size="11" fill="#6b7480">采购 · 仓管</text>
+
+          <rect x="590" y="30" width="110" height="56" rx="8" fill="#e2f1ef" stroke="#a3cfc9"></rect>
+          <text x="645" y="55" text-anchor="middle" font-size="15" font-weight="600" fill="#0f766e">已入库</text>
+          <text x="645" y="74" text-anchor="middle" font-size="11" fill="#6b7480">财务</text>
+
+          <rect x="780" y="30" width="110" height="56" rx="8" fill="#eef0f2" stroke="#c8ccd2"></rect>
+          <text x="835" y="55" text-anchor="middle" font-size="15" font-weight="600" fill="#374151">归档</text>
+          <text x="835" y="74" text-anchor="middle" font-size="11" fill="#6b7480">终态 · 只读</text>
+        </g>
+
+        <!-- 主链路箭头 -->
+        <line x1="140" y1="58" x2="204" y2="58" stroke="#4b5563" stroke-width="1.6" marker-end="url(#ah)"></line>
+        <text x="172" y="48" text-anchor="middle" font-size="10.5" fill="#6b7480">提交校验</text>
+
+        <line x1="320" y1="58" x2="394" y2="58" stroke="#4b5563" stroke-width="1.6" marker-end="url(#ah)"></line>
+        <text x="357" y="48" text-anchor="middle" font-size="10.5" fill="#6b7480">全节点通过</text>
+
+        <line x1="510" y1="58" x2="584" y2="58" stroke="#4b5563" stroke-width="1.6" marker-end="url(#ah)"></line>
+        <text x="547" y="48" text-anchor="middle" font-size="10.5" fill="#6b7480">收货 + 入库</text>
+
+        <line x1="700" y1="58" x2="774" y2="58" stroke="#4b5563" stroke-width="1.6" marker-end="url(#ah)"></line>
+        <text x="737" y="48" text-anchor="middle" font-size="10.5" fill="#6b7480">财务归档</text>
+
+        <!-- 回退节点 -->
+        <rect x="210" y="190" width="110" height="56" rx="8" fill="#fdeee7" stroke="#eeb69b"></rect>
+        <text x="265" y="215" text-anchor="middle" font-size="15" font-weight="600" fill="#c2410c">驳回</text>
+        <text x="265" y="234" text-anchor="middle" font-size="11" fill="#6b7480">申请人</text>
+
+        <rect x="400" y="190" width="110" height="56" rx="8" fill="#fdf3e4" stroke="#e8c99a"></rect>
+        <text x="455" y="215" text-anchor="middle" font-size="15" font-weight="600" fill="#b45309">撤回</text>
+        <text x="455" y="234" text-anchor="middle" font-size="11" fill="#6b7480">申请人</text>
+
+        <!-- 审批中 -> 驳回 -->
+        <line x1="265" y1="86" x2="265" y2="186" stroke="#c2410c" stroke-width="1.6" marker-end="url(#ah)"></line>
+        <text x="276" y="140" font-size="10.5" fill="#c2410c">任一节点驳回</text>
+
+        <!-- 驳回 -> 审批中 -->
+        <line x1="232" y1="190" x2="232" y2="90" stroke="#b45309" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#ahd)"></line>
+        <text x="224" y="152" text-anchor="end" font-size="10.5" fill="#b45309">编辑后重提 v2+</text>
+
+        <!-- 审批中 -> 撤回 -->
+        <path d="M320,72 H356 V208 H396" fill="none" stroke="#b45309" stroke-width="1.6" marker-end="url(#ah)"></path>
+        <text x="366" y="172" font-size="10.5" fill="#b45309">无通过节点时可撤回</text>
+
+        <!-- 撤回 -> 审批中 -->
+        <path d="M430,190 V128 H300 V92" fill="none" stroke="#b45309" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#ahd)"></path>
+        <text x="296" y="120" text-anchor="end" font-size="10.5" fill="#b45309">编辑后重提</text>
+
+        <!-- 图例 -->
+        <line x1="30" y1="276" x2="62" y2="276" stroke="#4b5563" stroke-width="1.6"></line>
+        <text x="70" y="280" font-size="10.5" fill="#6b7480">正向流转</text>
+        <line x1="150" y1="276" x2="182" y2="276" stroke="#b45309" stroke-width="1.5" stroke-dasharray="5 4"></line>
+        <text x="190" y="280" font-size="10.5" fill="#6b7480">回退后重新提交（版本递增）</text>
+      </svg>
+    </div>
+    <figcaption>图 1　主链路与两条回退路径。驳回与撤回都会回到可编辑状态，但发起方与语义不同，留痕标签不可互换。</figcaption>
+  </figure>
+
+  <figure>
+    <div class="dgm">
+      <svg viewBox="0 0 520 240" role="img" aria-labelledby="fig2t fig2d">
+        <title id="fig2t">三条终止路径汇入作废终态</title>
+        <desc id="fig2d">草稿由申请人主动终止；已通过与已入库单据需财务与管理员双确认才能作废；作废是只读终态，不可恢复，在台账独立标识。</desc>
+        <rect x="20" y="20" width="130" height="48" rx="8" fill="#f2f3f4" stroke="#c8ccd2"></rect>
+        <text x="85" y="50" text-anchor="middle" font-size="14" font-weight="600" fill="#1a1d21">草稿</text>
+
+        <rect x="20" y="96" width="130" height="48" rx="8" fill="#e6f4ee" stroke="#a8d8c4"></rect>
+        <text x="85" y="126" text-anchor="middle" font-size="14" font-weight="600" fill="#0f6b4d">已通过</text>
+
+        <rect x="20" y="172" width="130" height="48" rx="8" fill="#e2f1ef" stroke="#a3cfc9"></rect>
+        <text x="85" y="202" text-anchor="middle" font-size="14" font-weight="600" fill="#0f766e">已入库</text>
+
+        <rect x="330" y="84" width="150" height="72" rx="8" fill="#eceef0" stroke="#b9bec6"></rect>
+        <text x="405" y="112" text-anchor="middle" font-size="14" font-weight="600" fill="#374151">作废</text>
+        <text x="405" y="131" text-anchor="middle" font-size="10.5" fill="#6b7480">终态 · 只读</text>
+        <text x="405" y="146" text-anchor="middle" font-size="10.5" fill="#6b7480">不可恢复</text>
+
+        <path d="M150,44 C230,44 260,96 326,100" fill="none" stroke="#6b7480" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#ah)"></path>
+        <text x="158" y="34" font-size="10.5" fill="#6b7480">申请人主动终止</text>
+
+        <line x1="150" y1="120" x2="326" y2="120" stroke="#6b7480" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#ah)"></line>
+        <text x="158" y="110" font-size="10.5" fill="#6b7480">财务 + 管理员双确认</text>
+
+        <path d="M150,196 C230,196 260,144 326,140" fill="none" stroke="#6b7480" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#ah)"></path>
+        <text x="158" y="222" font-size="10.5" fill="#6b7480">财务 + 管理员双确认</text>
+      </svg>
+    </div>
+    <figcaption>图 2　三条终止路径。单据不存在物理删除，作废是独立终态，台账保留并独立标识。</figcaption>
+  </figure>
+
+  <h3>八个状态与各状态允许的操作</h3>
+  <div class="tw">
+    <table>
+      <caption>表 4　状态、可执行动作与可流转目标（表 42 原表）</caption>
+      <thead>
+        <tr><th scope="col">状态</th><th scope="col">含义</th><th scope="col">可执行动作</th><th scope="col">可流转至</th><th scope="col">操作角色</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="tag" style="background:#f2f3f4;color:#4b5563;border-color:#c8ccd2">草稿</span></td>
+          <td>已保存未提交，不占用预算</td>
+          <td>编辑、提交、作废</td>
+          <td>审批中、作废</td>
+          <td>申请人</td>
+        </tr>
+        <tr>
+          <td><span class="tag" style="background:#e8effd;color:#1d4ed8;border-color:#a9c0f5">审批中</span></td>
+          <td>已提交，任一节点处理中</td>
+          <td>通过、驳回、后加签、转交；无通过节点时申请人可撤回。知会由系统自动发送，不产生操作按钮</td>
+          <td>已通过、驳回、撤回</td>
+          <td>审批人、申请人、被知会人（仅接收知会）</td>
+        </tr>
+        <tr>
+          <td><span class="tag" style="background:#e6f4ee;color:#0f6b4d;border-color:#a8d8c4">已通过</span></td>
+          <td>全部节点通过，预算正式占用</td>
+          <td>生成采购任务、登记入库</td>
+          <td>已入库</td>
+          <td>采购、仓管</td>
+        </tr>
+        <tr>
+          <td><span class="tag" style="background:#fdeee7;color:#c2410c;border-color:#eeb69b">驳回</span></td>
+          <td>被任一节点驳回，流程中止</td>
+          <td>编辑后重新提交（生成新版本）</td>
+          <td>审批中</td>
+          <td>申请人</td>
+        </tr>
+        <tr>
+          <td><span class="tag" style="background:#fdf3e4;color:#b45309;border-color:#e8c99a">撤回</span></td>
+          <td>申请人在无已通过节点时主动撤回</td>
+          <td>编辑后重新提交</td>
+          <td>审批中</td>
+          <td>申请人</td>
+        </tr>
+        <tr>
+          <td><span class="tag" style="background:#e2f1ef;color:#0f766e;border-color:#a3cfc9">已入库</span></td>
+          <td>完成收货与入库登记</td>
+          <td>对账、归档</td>
+          <td>归档</td>
+          <td>仓管、财务</td>
+        </tr>
+        <tr>
+          <td><span class="tag" style="background:#eef0f2;color:#374151;border-color:#c8ccd2">归档</span></td>
+          <td>财务归档后只读</td>
+          <td>查看、导出</td>
+          <td>终态</td>
+          <td>财务、管理员</td>
+        </tr>
+        <tr>
+          <td><span class="tag" style="background:#e6e8eb;color:#374151;border-color:#b9bec6;text-decoration:line-through">作废</span></td>
+          <td>申请人主动终止，或已通过单据经财务与管理员双确认终止</td>
+          <td>查看、导出</td>
+          <td>终态</td>
+          <td>申请人、财务与管理员</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>两处刻意收紧</h3>
+  <div class="callout">
+    <p><strong>其一，不存在物理删除。</strong>单据只能撤回或作废；作废为独立终态，只读、台账独立标识并保留记录，因为采购单据本身是审计凭证（BR-112）。</p>
+    <p><strong>其二，驳回与撤回语义不同。</strong>驳回由审批人发起、附带必填意见；撤回由申请人发起、表示需求本身有变。两者都回到可编辑状态，但留痕标签不可互换。</p>
+  </div>
+
+  <h3>金额分档决定审批路径</h3>
+  <p>审批采用固定顺序，不开放自由流转——固定顺序意味着任何一张单据的路径可预期、可统计，节点停留时长才能成为有效度量。</p>
+  <div class="tw">
+    <table>
+      <caption>表 5　金额分档与审批节点（边界“≤”归低档）</caption>
+      <thead>
+        <tr><th scope="col">价税合计</th><th scope="col">审批节点顺序</th><th scope="col">说明</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>≤ 1,000 元</td><td>部门负责人</td><td>仅部门负责人审批，单节点</td></tr>
+        <tr><td>&gt; 1,000 元且 ≤ 5,000 元</td><td>部门负责人 → 采购负责人</td><td>追加采购负责人审批节点</td></tr>
+        <tr><td>&gt; 5,000 元且 ≤ 10,000 元</td><td>部门负责人 → 采购负责人 → 财务负责人</td><td>追加财务负责人审批节点</td></tr>
+        <tr><td>&gt; 10,000 元</td><td>采购负责人 → 财务负责人 → 总经理；部门负责人与分管领导知会</td><td>部门负责人由审批改为知会，不占审批节点</td></tr>
+        <tr><td>超支 ≤ 10%</td><td>在原链路基础上处理</td><td>原链路已含财务负责人时，在该节点增加“超预算复核”必填项，不新增节点；不含时才追加复核节点。打“超预算”标识但不拦截，同一单据财务负责人节点不重复出现</td></tr>
+        <tr><td>超支 &gt; 10%</td><td>不进入审批</td><td>提交时直接拦截，提示调整金额或线下追加预算。预算服务不可用时按 EX-101 降级，不适用本行</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============ 四 ============ -->
+<section class="part" id="p4">
+  <div class="part-head">
+    <span class="part-no">04</span>
+    <h2>核心页面字段与校验规则</h2>
+  </div>
+
+  <p>字段设计遵循“<strong>审批必需</strong>”原则：凡审批人判断时不会看的信息一律不采集。字段越少，填报意愿越高，线上化率才可能达标。因此不采集成本中心编码、项目号等审批环节用不到的内部编码。</p>
+
+  <h3>4.1 新建申请页 · 基础信息</h3>
+  <div class="tw">
+    <table>
+      <caption>表 6　基础信息字段（10 项）</caption>
+      <thead>
+        <tr><th scope="col">字段</th><th scope="col">控件</th><th scope="col">必填</th><th scope="col">规格与校验</th><th scope="col">默认值与提示</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>申请部门</td><td>只读文本</td><td>必填</td><td>取当前账号所属部门，不可修改；多部门账号可在提交前选择一次</td><td>默认带出；无部门时阻断提交（EX-106）</td></tr>
+        <tr><td>申请人</td><td>只读文本</td><td>必填</td><td>取当前账号姓名与工号</td><td>默认带出，不可修改</td></tr>
+        <tr><td>申请日期</td><td>日期选择器</td><td>必填</td><td>不得晚于当天</td><td>默认当天；占位“请选择申请日期”</td></tr>
+        <tr><td>采购品类</td><td>下拉单选（可搜索）</td><td>必填</td><td>办公用品、设备、耗材、服务、其他；切换品类时重新加载必填字段集，已填通用字段保留</td><td>占位“请选择采购品类”</td></tr>
+        <tr><td>预算科目</td><td>下拉单选</td><td>必填</td><td>按品类自动映射默认值，允许改为本部门其他科目</td><td>默认取映射值；无映射时落入“未分类”并提示补选</td></tr>
+        <tr><td>供应商</td><td>可搜索下拉，支持新增</td><td>必填</td><td>从供应商库选择；新增时只填名称与联系方式，完整资质在采购环节补</td><td>无匹配时提示“未找到，可新增”</td></tr>
+        <tr><td>采购事由</td><td>多行文本，4 行</td><td>必填</td><td>20–200 字；不足 20 字提示补充用途与使用场景</td><td>占位“请说明采购用途、使用部门与必要性”</td></tr>
+        <tr><td>期望到货日期</td><td>日期选择器</td><td>选填</td><td>不得早于当天；与申请日期不做强关联校验</td><td>默认空</td></tr>
+        <tr><td>紧急采购</td><td>开关</td><td>选填</td><td>开启后审批列表标“紧急”，不改变审批路径</td><td>默认关闭；开启时提示“紧急采购仍需完整审批”</td></tr>
+        <tr><td>附件</td><td>上传组件</td><td>条件必填</td><td>价税合计达到 1,000 元时至少 1 个；最多 50 个，单文件 ≤ 50MB、单单据总量 ≤ 200MB</td><td>“金额达到 1,000 元，请上传报价单或合同作为价格依据”</td></tr>
+        <tr><td>备注</td><td>多行文本，2 行</td><td>选填</td><td>不超过 200 字</td><td>占位“补充说明（选填）”</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>4.2 新建申请页 · 明细行</h3>
+  <div class="tw">
+    <table>
+      <caption>表 7　明细行字段（单张单据最多 30 行）</caption>
+      <thead>
+        <tr><th scope="col">字段</th><th scope="col">控件</th><th scope="col">必填</th><th scope="col">规格与校验</th><th scope="col">提示</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>序号</td><td>只读序号</td><td>—</td><td>自 1 递增，删除行后重排，不保留空号</td><td>自动生成</td></tr>
+        <tr><td>品名</td><td>输入框</td><td>必填</td><td>2–50 个字符</td><td>占位“请输入品名，如 A4 复印纸”</td></tr>
+        <tr><td>规格型号</td><td>输入框</td><td>选填</td><td>不超过 50 个字符</td><td>占位“如 70g / 500 张每包”</td></tr>
+        <tr><td>单位</td><td>下拉单选</td><td>必填</td><td>个、台、套、箱、包、批、次、米、千克</td><td>默认“个”</td></tr>
+        <tr><td>数量</td><td>数字输入</td><td>必填</td><td>整数，1–9999；不接受小数与负值</td><td>“数量需在 1 至 9999 之间”</td></tr>
+        <tr><td>含税单价</td><td>数字输入</td><td>必填</td><td>0.01–9,999,999，最多两位小数</td><td>“单价超出允许范围”</td></tr>
+        <tr><td>税率</td><td>下拉单选</td><td>必填</td><td>0%、3%、6%、9%、13% 五档</td><td>默认取品类模板值</td></tr>
+        <tr><td>税额</td><td>只读计算</td><td>—</td><td>含税单价 × 数量 ÷（1+税率）× 税率，保留两位小数</td><td>随数量、单价、税率实时重算</td></tr>
+        <tr><td>行小计</td><td>只读计算</td><td>—</td><td>含税单价 × 数量，保留两位小数</td><td>实时重算，不可手工修改</td></tr>
+        <tr><td>操作</td><td>图标按钮</td><td>—</td><td>删除当前行；仅剩一行时置灰</td><td>删除后金额合计同步重算</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="callout">
+    <p><strong>金额计算与只读规则：</strong>行小计 = 含税单价 × 数量（两位小数，四舍五入）；价税合计 = 各行小计之和，页脚固定展示“共 N 项，合计 ¥X”；税额 = 行小计 ÷（1+税率）× 税率，仅用于展示与校验，<strong>不参与价税合计计算</strong>。</p>
+    <p>金额字段在任何状态下不允许手工改写计算结果；修改数量、单价或税率后 300 毫秒内完成重算，不出现闪烁与跳动。明细超过 30 行时“添加明细”置灰并提示“单张单据最多 30 行，超出请拆分申请”。<strong>提交后全部字段转只读</strong>，需要修改必须走驳回或撤回（BR-109）。</p>
+  </div>
+
+  <h3>4.3 提交校验：六步顺序执行</h3>
+  <p>校验必须按顺序执行，不允许一次性抛出全部错误——一次性报错会让申请人无法判断先改哪一项，移动端只显示首条提示时更容易反复试错。</p>
+  <div class="tw">
+    <table>
+      <caption>表 8　提交校验的执行顺序</caption>
+      <thead>
+        <tr><th scope="col" class="num">顺序</th><th scope="col">校验项</th><th scope="col">不通过时</th><th scope="col">对应规则</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="num">1</td><td>必填字段完整性</td><td>定位到第一个缺失字段，阻止提交</td><td>BR-101、BR-106</td></tr>
+        <tr><td class="num">2</td><td>数值边界（行数、数量、单价）</td><td>定位到具体行与字段</td><td>BR-102</td></tr>
+        <tr><td class="num">3</td><td>金额一致性（行小计与合计）</td><td>提示计算异常，阻止提交并提示联系管理员</td><td>BR-101</td></tr>
+        <tr><td class="num">4</td><td>预算校验</td><td>按超支比例放行、追加超预算复核节点或拦截</td><td>BR-103、BR-104、BR-218</td></tr>
+        <tr><td class="num">5</td><td>重复单据检测</td><td>提示疑似重复，须填写不少于 10 字的“重复采购说明”后方可继续</td><td>BR-110</td></tr>
+        <tr><td class="num">6</td><td>审批流完整性</td><td>阻断提交，提示管理员补配</td><td>BR-901、EX-106</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">预算口径：可用额度 = 部门当期预算 − 审批中占用 − 已通过占用 − 已支出，以预算科目为最小计算单位（BR-103）。重复检测默认条件：同一申请人、72 小时内、相同品类、相同供应商、金额区间 ±5%，且采购事由文本相似；命中后<strong>仅提示不阻断</strong>（V2.1 默认不开启阻断）。</p>
+
+  <h3>4.4 审批详情页与两个弹窗</h3>
+  <div class="tw">
+    <table>
+      <caption>表 9　审批详情页区域</caption>
+      <thead>
+        <tr><th scope="col">区域</th><th scope="col">元素与规则</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>顶部摘要</td><td>单据号、状态、金额、风险等级、申请人、部门、提交时间；风险卡片置于最上方，高风险用整条色带而非角标</td></tr>
+        <tr><td>风险提示</td><td>每条风险给出类型、结论、依据（数据区间与对比基准）与命中规则编号；可逐条确认或忽略，忽略须填不少于 10 字理由</td></tr>
+        <tr><td>单据信息</td><td>基础信息与明细表，金额行加粗；与申请页字段一致、顺序一致，便于对照</td></tr>
+        <tr><td>审批链路</td><td>时间线展示已处理与待处理节点，含处理人、动作、意见、时间；待处理节点高亮并显示已停留时长</td></tr>
+        <tr><td>附件区</td><td>在线预览；原图下载按权限（非财务角色默认不可下载，BR-230）</td></tr>
+        <tr><td>历史版本</td><td>版本切换与差异高亮；旧版本只读，新版本不得覆盖旧意见</td></tr>
+        <tr><td>底部操作</td><td>通过、驳回、后加签、转交；按钮按当前节点权限展示，无权限时不出现；知会节点打开时仅展示“查看”</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tw">
+    <table>
+      <caption>表 10　驳回弹窗字段</caption>
+      <thead>
+        <tr><th scope="col">字段</th><th scope="col">控件</th><th scope="col">必填</th><th scope="col">规格与校验</th><th scope="col">提示文案</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>驳回意见</td><td>多行文本，5 行</td><td>必填</td><td>10–200 字；少于 10 字提示“请说明具体原因与修改要求”</td><td>占位“请说明驳回原因与需要修改的内容”</td></tr>
+        <tr><td>快捷标签</td><td>标签多选</td><td>选填</td><td>价格偏高、规格不清、预算不足、附件缺失、重复采购</td><td>点击后追加到意见末尾，仍可编辑</td></tr>
+        <tr><td>是否终止流程</td><td>开关</td><td>选填</td><td>默认开启；关闭表示退回修改但不终止（本期不支持，置灰）</td><td>“本期驳回即终止流程，需重新提交”</td></tr>
+        <tr><td>确认按钮</td><td>主按钮</td><td>—</td><td>意见校验通过后可点</td><td>“确认驳回” / 加载态“正在提交…”</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tw">
+    <table>
+      <caption>表 11　加签与转交弹窗字段</caption>
+      <thead>
+        <tr><th scope="col">字段</th><th scope="col">控件</th><th scope="col">必填</th><th scope="col">规格与校验</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>目标人员</td><td>人员搜索下拉</td><td>必填</td><td>按姓名或工号搜索；排除本人与已在链路中的人员。后加签被加签人角色须与当前节点角色相同或更高；转交须同角色，跨角色不可转交；同一节点仅可后加签 1 次；被加签人不可再转交或再加签，被转交人不可再加签或再转交</td></tr>
+        <tr><td>处理方式</td><td>单选</td><td>必填</td><td>后加签（当前审批人先批、被加签人后批、批完进入下一节点，不回流本人）；转交（本人退出该节点，不可撤回）</td></tr>
+        <tr><td>原因</td><td>多行文本，3 行</td><td>必填</td><td>10–100 字</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>4.5 我的申请列表</h3>
+  <ul>
+    <li><strong>页签：</strong>草稿、审批中、已通过、驳回、撤回五个，页签上带数量徽标，数量为 0 时仍展示页签但无徽标。</li>
+    <li><strong>列表字段：</strong>单据号、品类、金额、状态、当前节点、最后更新时间、操作。</li>
+    <li><strong>行操作：</strong>草稿→编辑、提交、作废；驳回与撤回→编辑后提交、作废；审批中→查看、撤回（仅无通过节点时）；已通过→查看。</li>
+    <li><strong>排序与分页：</strong>按最后更新时间倒序，不支持自定义排序；每页 20 条，切页保留筛选与页签。</li>
+    <li><strong>并发异常：</strong>单据状态在他人操作后变化时，行内提示“状态已更新，请刷新”。</li>
+  </ul>
+
+  <h3>4.6 收货与入库（已通过之后的落点）</h3>
+  <div class="tw">
+    <table>
+      <caption>表 12　收货与入库关键字段</caption>
+      <thead>
+        <tr><th scope="col">环节</th><th scope="col">字段</th><th scope="col">必填</th><th scope="col">校验与提示</th></tr>
+      </thead>
+      <tbody>
+        <tr><td rowspan="4">收货登记</td><td>收货日期</td><td>必填</td><td>默认当天；不得早于下单日期，不得晚于当天——“收货日期不能早于下单日期”</td></tr>
+        <tr><td>实收数量</td><td>必填</td><td>默认等于申请数量；必须与申请数量一致，否则阻断——“实收数量与申请数量不一致，请走驳回或作废后重新提交”</td></tr>
+        <tr><td>验收结论 / 不合格原因</td><td>必填 / 条件必填</td><td>合格、不合格二选一；不合格时原因必填，10–200 字</td></tr>
+        <tr><td>签收单</td><td>必填</td><td>至少 1 个，单文件 ≤ 50MB、单单据总量 ≤ 200MB</td></tr>
+        <tr><td rowspan="3">入库登记</td><td>入库单号</td><td>—</td><td>自动生成 IN-YYYYMMDD-四位流水，不可修改</td></tr>
+        <tr><td>入库日期 / 库位 / 保管人</td><td>必填</td><td>入库日期不得早于收货日期；无可用库位时阻断并提示补配</td></tr>
+        <tr><td>入库数量</td><td>只读</td><td>等于收货登记的实收数量，不允许修改</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="callout warn">
+    <p><strong>本期明确不支持分批入库：</strong>一张单据必须一次收齐、一次入库，实收数量必须与明细数量完全一致。差额先走驳回或作废再重新提交，不做“部分入库”的中间状态——分批入库需要额外的状态、数量拆分与差异处理规则，半成品比不做更危险（BR-803）。</p>
+  </div>
+</section>
+
+<!-- ============ 五 ============ -->
+<section class="part" id="p5">
+  <div class="part-head">
+    <span class="part-no">05</span>
+    <h2>重点异常场景</h2>
+  </div>
+  <p class="note">以下四类场景在原型阶段最容易漏定义，且都能直接卡住主链路。每条按“触发条件 / 系统处理 / 边界与例外 / 用户感知”四段整理。</p>
+
+  <div class="scn">
+    <h3>5.1 驳回回填：驳回后编辑重提</h3>
+    <dl>
+      <dt>触发条件</dt>
+      <dd>任一审批节点点击“确认驳回”，且驳回意见不少于 10 字（BR-203）。</dd>
+
+      <dt>系统处理</dt>
+      <dd>流程立即终止，此前已通过节点的结论一并作废，单据状态转为“驳回”；表单解锁，申请人可修改<strong>除单号外的全部字段</strong>；重新提交时生成新版本 <code>vN</code>，历史版本只读保留（BR-202、BR-204）。</dd>
+
+      <dt>回填与对照</dt>
+      <dd>编辑态沿用上一版本全部已填内容（原值回填，不要求重填）；审批详情页“历史版本”区仅在版本数大于 1 时出现，左右两栏对照（左旧右新），字段顺序与申请页一致；发生变化的字段<strong>整行浅黄底</strong>，金额变化时同时展示旧值与新值；旧版本全部只读，不提供任何编辑入口。顶部展示版本号、提交时间、提交人、变更摘要（如“修改金额、增加 2 行明细”）。</dd>
+
+      <dt>边界与例外</dt>
+      <dd>重新提交从<strong>第一节点重走</strong>，不回到驳回节点；各节点催办计时<strong>重新开始</strong>，不继承历史停留时长（BR-209、AC-30）；后加签人被驳回时“一票打回”——无论原审批人是否已通过，单据直接变驳回，审批链直接作废，无需回流原审批人。</dd>
+
+      <dt>用户感知</dt>
+      <dd>申请人收到站内信：“您提交的单据 {单号} 被 [审批人姓名] 驳回，驳回原因：{意见}。请修改后重新提交。”列表显示红色描边“驳回”标签，行操作变为“编辑后提交 / 作废”。</dd>
+
+      <dt>验收对应</dt>
+      <dd>AC-06：驳回后重新提交生成新版本，旧版本意见可查且未被覆盖；AC-04：任一节点驳回后由第一节点重走。</dd>
+    </dl>
+  </div>
+
+  <div class="scn">
+    <h3>5.2 审批超时：节点停留计时与催办</h3>
+    <dl>
+      <dt>触发条件</dt>
+      <dd>节点停留时长按<strong>工作时段</strong>累计（周一至周五 9:00–18:00，法定节假日不计入；跨节假日自动扣除），达到阈值即触发提醒（BR-209）。</dd>
+
+      <dt>阈值</dt>
+      <dd>普通节点：满 <strong>8 工作小时</strong>首次提醒本人，之后每满 8 工作小时重复提醒，<strong>最多 3 次</strong>；满 <strong>24 工作小时</strong>抄送直属上级。总经理节点：满 <strong>16 工作小时</strong>提醒本人，满 <strong>48 工作小时</strong>抄送上级。阈值可配置。</dd>
+
+      <dt>系统处理</dt>
+      <dd>站内信通知，并在待办列表置顶；发起人可对<strong>当前串行审批节点</strong>手动催办，同一节点 5 分钟内不可重复，手动催办不受 24 小时同类提醒去重限制（AC-29）。抄送仅可见——不改变审批人、不自动转派、不自动通过或驳回。</dd>
+
+      <dt>边界与例外</dt>
+      <dd>驳回后重新提交，各节点计时重新开始；知会节点<strong>不计入</strong>审批停留时长，也不参与风险置顶排序；等待时长只做度量与提醒，<strong>不触发自动通过</strong>，也不改变审批链。</dd>
+
+      <dt>用户感知</dt>
+      <dd>审批人收到“单据 PC-XXXX 已停留 8 工作小时，请及时处理”；超时单据在待办中默认按风险等级降序、提交时间升序排列，排序规则不可由用户改写，避免“把难处理的单子沉底”。</dd>
+
+      <dt>待确认</dt>
+      <dd>Q-14：工作日口径是否按企业实际作息调整（默认周一至周五 9:00–18:00）。</dd>
+    </dl>
+  </div>
+
+  <div class="scn">
+    <h3>5.3 撤回：申请人在无通过节点时主动收回</h3>
+    <dl>
+      <dt>触发条件</dt>
+      <dd>单据处于“审批中”，且<strong>没有任何一个节点已通过</strong>。存在任一已通过节点时撤回被拒绝（AC-05）。</dd>
+
+      <dt>系统处理</dt>
+      <dd>终止流程、释放预算占用、保留全部记录；状态转为“撤回”（橙色描边标签，列表显示“已撤回”）；申请人可编辑后重新提交，重新提交生成新版本并回到第一节点。撤回属于七类需要<strong>二次确认</strong>的动作之一。</dd>
+
+      <dt>边界与例外</dt>
+      <dd>已有节点通过时，系统拒绝撤回并给出可用路径：“已有节点通过，如需修改请走驳回流程”（EX-201）；<strong>本期不提供管理员强制撤回</strong>，管理员如需变更处理人走 BR-906 改派流程（BR-215）；撤回与作废单据仍在台账可见并独立标识，不可删除，仅管理员可置为归档隐藏且操作留痕（BR-310）。</dd>
+
+      <dt>与驳回的区别</dt>
+      <dd>撤回由申请人发起，语义是“需求本身有变”，不附带审批意见；驳回由审批人发起，必须附 10 字以上意见。两者留痕标签不可互换，审批链路与操作记录中都按实际动作分别呈现。</dd>
+
+      <dt>用户感知</dt>
+      <dd>按钮文案“撤回”，加载态“撤回中…”；不可用时置灰原因为“已有节点通过”。操作记录时间线按“提交 / 撤回 / 重新提交 v2”依次追加，只增不改。</dd>
+    </dl>
+  </div>
+
+  <div class="scn">
+    <h3>5.4 作废：单据的终止终态</h3>
+    <dl>
+      <dt>触发条件</dt>
+      <dd>草稿由申请人主动终止；<strong>已通过、已入库</strong>单据须由财务与管理员<strong>双确认</strong>才能作废（BR-806）。作废原因必填（字段 <code>void_reason</code>，不超过 200 字）。</dd>
+
+      <dt>系统处理</dt>
+      <dd>状态转为“作废”——深灰实底标签加删除线，列表显示“已作废”；单据转只读，仅可查看与导出；台账独立标识、保留全部记录，<strong>不可恢复</strong>；作废单据<strong>不进入对账视图</strong>（对账仅含已入库与归档）。</dd>
+
+      <dt>边界与例外</dt>
+      <dd>单据不允许物理删除，作废是替代删除的唯一终态（BR-112）；入库后不允许修改任何字段，确需更正走作废流程 + 双确认；验收不合格不支持退换，引导“走作废后重新申请”（EX-802）；收货过程中单据被作废时，收货登记失败并提示“单据状态已变更，请刷新后重试”（EX-805）。</dd>
+
+      <dt>用户感知</dt>
+      <dd>按钮文案“作废”，加载态“作废中…”；已通过单据未经双确认时按钮置灰。确认弹窗宽度 480px，标题为动作名“确认作废”，正文说明后果，主按钮用红色。作废原因与作废人写入审计日志与操作记录时间线。</dd>
+
+      <dt>对指标的影响</dt>
+      <dd>北极星指标“单据平均流转时长”明确<strong>排除已撤回与已作废单据</strong>，避免用异常终止的单据拉低均值。</dd>
+    </dl>
+  </div>
+</section>
+
+<!-- ============ 六 ============ -->
+<section class="part" id="p6">
+  <div class="part-head">
+    <span class="part-no">06</span>
+    <h2>指标、风险与兼容说明</h2>
+  </div>
+
+  <h3>6.1 三层目标与衡量指标</h3>
+  <p>目标分三层表述，避免只写“提升效率”：结果层关心业务是否变快变准，过程层关心用户是否真的在用，能力层关心 AI 是否可靠。</p>
+  <div class="tw">
+    <table>
+      <caption>表 13　三层目标与测量方式</caption>
+      <thead>
+        <tr><th scope="col">层级</th><th scope="col">目标</th><th scope="col">测量方式</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>结果层</td>
+          <td>单据平均流转时长由 7.2 个工作日降至 <strong>3 个工作日以内</strong>；月末对账工时下降 <strong>60%</strong>；超支超过 10% 的单据在提交阶段 <strong>100% 被拦截</strong>，超支不超过 10% 的打标识放行</td>
+          <td>流程引擎时长数据、财务工时记录、单据标识统计</td>
+        </tr>
+        <tr>
+          <td>过程层</td>
+          <td>采购单据线上化率不低于 <strong>95%</strong>；审批节点平均停留不超过 <strong>8 工作小时</strong>；月末导出功能财务覆盖率不低于 <strong>80%</strong></td>
+          <td>台账数据、流程引擎、埋点</td>
+        </tr>
+        <tr>
+          <td>能力层</td>
+          <td>字段识别准确率分级：金额 ≥ 99%（限机打票据/PDF/标准模板）、关键字段 ≥ 95%、一般字段 ≥ 90%、整体 ≥ 92%（金额字段全部经人工确认）；高风险提示有效率首月 ≥ 70%、三个月后 ≥ 80%；识别、预审、查账三类 AI 降级率各 ≤ 3%</td>
+          <td>纠错样本、审批留痕、服务日志</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="callout">
+    <p><strong>北极星指标：单据平均流转时长。</strong>口径为提交时间至末节点通过时间的均值，按工作时段计算，<strong>排除已撤回与已作废单据</strong>。选择它的原因是它同时受表单质量、审批效率与预算校验准确性三者影响，单一指标即可反映系统是否真正打通。</p>
+  </div>
+
+  <h3>6.2 关键指标落到验收项</h3>
+  <div class="tw">
+    <table>
+      <caption>表 14　与本次摘取内容直接对应的验收项（任一项不通过即不满足上线条件）</caption>
+      <thead>
+        <tr><th scope="col">编号</th><th scope="col">验收标准</th><th scope="col">验证方式</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>AC-02</td><td>未超支放行；超支不超过 10% 放行并追加超预算复核；超支超过 10% 拦截</td><td>边界值测试</td></tr>
+        <tr><td>AC-03</td><td>前端、后端、台账三处金额完全一致，无四舍五入差异</td><td>多组随机数据比对</td></tr>
+        <tr><td>AC-04</td><td>审批节点顺序按金额正确追加，任一节点驳回后由第一节点重走</td><td>用例加场景组合</td></tr>
+        <tr><td>AC-05</td><td>存在任一已通过节点时撤回被拒绝，并给出可用路径</td><td>用例执行</td></tr>
+        <tr><td>AC-06</td><td>驳回后重新提交生成新版本，旧版本意见可查且未被覆盖</td><td>数据核对</td></tr>
+        <tr><td>AC-10</td><td>六类角色越权请求全部返回 403 且不泄露数据存在性</td><td>权限矩阵遍历</td></tr>
+        <tr><td>AC-21A</td><td>预算服务超时或不可用时降级为“预算待校验”，允许提交并打标识，降级不清空已填内容</td><td>服务故障注入</td></tr>
+        <tr><td>AC-29</td><td>发起人可对当前串行审批节点手动催办，同一节点 5 分钟内不可重复</td><td>消息用例</td></tr>
+        <tr><td>AC-30</td><td>驳回后重新提交，各节点催办计时重新开始，不继承历史停留时长</td><td>流程用例</td></tr>
+        <tr><td>AC-31</td><td>重复单据检测命中后仅提示不阻断，填写不少于 10 字说明后可提交</td><td>用例覆盖 BR-110</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">埋点侧对异常场景单独取数：<code>withdraw_click</code> 记录点击撤回是否成功、失败原因，用于验证撤回限制是否真的生效；审批停留时长按节点分别统计，用于校验超时阈值是否合理。</p>
+
+  <h3>6.3 主要风险与应对</h3>
+  <div class="tw">
+    <table>
+      <caption>表 15　业务与技术风险</caption>
+      <thead>
+        <tr><th scope="col">风险</th><th scope="col">类型</th><th scope="col">影响</th><th scope="col">概率</th><th scope="col">应对策略</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>业务方抵触线上化</td><td>组织</td><td>上线后仍走线下，数据不完整，指标失真</td><td><span class="tag t-bad">高</span></td><td>灰度选配合度高的部门，关键角色一对一培训，首月线下并行核对</td></tr>
+        <tr><td>短信通道不稳导致无法登录</td><td>技术</td><td>验证码收不到，登录受阻</td><td><span class="tag t-warn">中</span></td><td>双通道备份、失败可立即重试、日次数不误扣；通道异常时提示并可联系管理员解锁</td></tr>
+        <tr><td>审批流配置错误</td><td>产品</td><td>单据卡死在某节点</td><td><span class="tag t-warn">中</span></td><td>提供标准模板，保存前完整性校验，提交前检查审批人是否存在</td></tr>
+        <tr><td>AI 识别准确率不达预期</td><td>技术</td><td>用户放弃识别入口</td><td><span class="tag t-warn">中</span></td><td>金额强制人工确认，低置信留空，双周按纠错样本迭代</td></tr>
+        <tr><td>模型服务不可用</td><td>技术</td><td>三项 AI 能力短时缺失</td><td><span class="tag t-warn">中</span></td><td>五类兜底保留人工通路，主流程不依赖 AI</td></tr>
+        <tr><td>权限配置疏漏导致越权</td><td>安全</td><td>跨部门数据泄露</td><td><span class="tag t-warn">中</span></td><td>默认最小权限，变更审计，季度权限复核</td></tr>
+        <tr><td>附件数据量增长</td><td>运维</td><td>查询与导出变慢</td><td><span class="tag t-ok">低</span></td><td>分页与索引设计，历史数据归档，导出异步化</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>6.4 兼容与适配</h3>
+  <div class="grid">
+    <div class="mini">
+      <h4>浏览器</h4>
+      <p>Chrome、Edge 最近两个大版本；Safari 15 及以上；<strong>不支持 IE</strong>。打印与导出不依赖浏览器插件。</p>
+    </div>
+    <div class="mini">
+      <h4>桌面端</h4>
+      <p>最小分辨率 1280×720，缩放 100%；低于该分辨率时列表与表单改为纵向排布，不做横向压缩。</p>
+    </div>
+    <div class="mini">
+      <h4>移动端</h4>
+      <p>仅提供<strong>审批与只读查询</strong>页面，不提供新建申请；iOS 14 及以上、Android 10 及以上系统浏览器可用。</p>
+    </div>
+    <div class="mini">
+      <h4>性能基线</h4>
+      <p>列表与详情首屏 ≤ 1.5 秒、提交校验 ≤ 2 秒（P95，1,000 条数据量）；50 并发审批同一单据不产生双写，乐观锁冲突可复现且提示正确。</p>
+    </div>
+  </div>
+
+  <h3>6.5 数据保留与合规要点</h3>
+  <ul>
+    <li>单据、审批记录与附件属于企业内部经营数据，仅授权范围内可见；<strong>导出行为本身留痕</strong>（导出人、筛选条件、行数、时间）。</li>
+    <li>附件含报价单、合同与发票等票据信息，需脱敏展示并限制下载权限；非财务角色默认不可下载原图。</li>
+    <li>AI 识别上传的图片仅用于本次识别，保留 <strong>7 天</strong>后清理，不用于任何第三方训练；纠错样本以脱敏形式留存。</li>
+    <li>审批留痕随单据归档，单据与附件保留<strong>不少于 5 年</strong>；登录日志、权限与配置变更等审计日志保留<strong>不少于 3 年</strong>。</li>
+    <li>越权统一 403、不暴露数据存在性；全站 HTTPS，禁止在 URL 中传递手机号、验证码与单据金额。</li>
+  </ul>
+
+  <h3>6.6 影响本次范围的待确认项</h3>
+  <div class="tw">
+    <table>
+      <caption>表 16　与流程、阈值直接相关的待确认问题（可按默认值先开发，但不得据此冻结接口）</caption>
+      <thead>
+        <tr><th scope="col">编号</th><th scope="col">问题</th><th scope="col">建议默认值</th><th scope="col">影响范围</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Q-08</td><td>超支 10% 阈值是否按部门差异化</td><td>全公司统一 10%</td><td>BR-104、预算校验结果页</td></tr>
+        <tr><td>Q-13</td><td>金额阈值 1,000 / 5,000 / 10,000 元是否为最终业务值</td><td>按三档默认值开发，上线前由业务方校准</td><td>审批分档、审批流配置、验收</td></tr>
+        <tr><td>Q-14</td><td>工作日口径是否按企业实际作息调整</td><td>周一至周五 9:00–18:00，法定节假日不计入</td><td>时长计算、超时阈值、催办</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>摘取自《采购单据全流程管理系统产品需求文档》V2.1（2026-11-27 修订）。原文保留全部规则编号（BR-xxx）与验收编号（AC-xx），便于逐条回溯。</p>
+    <p>本次未摘取：第 5 章账号与登录细则（含验证码、风控、会话）、第 8 章 AI 三项能力实现细节、第 9 章数据字典与埋点全表、第 11 章文案与错误码全表、附录 A 页面清单与附录 B 引用清单。需要其中任一部分可继续从原文抽取。</p>
+  </div>
+</footer>
+
+<button class="top" type="button" id="toTop" aria-label="回到顶部">回到顶部</button>
+
+<script>
+(function(){
+  try{
+    document.querySelectorAll('nav.toc a[href^="#"]').forEach(function(a){
+      a.addEventListener('click',function(e){
+        var id=a.getAttribute('href').slice(1);
+        var t=document.getElementById(id);
+        if(t){e.preventDefault();t.scrollIntoView({behavior:'smooth',block:'start'});history.replaceState(null,'','#'+id);}
+      });
+    });
+    var btn=document.getElementById('toTop');
+    if(btn){
+      btn.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'});});
+      window.addEventListener('scroll',function(){
+        btn.style.display=window.scrollY>600?'block':'none';
+      },{passive:true});
+      btn.style.display=window.scrollY>600?'block':'none';
+    }
+  }catch(err){}
+})();
+</script>
+</body>
+</html>

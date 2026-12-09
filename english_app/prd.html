@@ -1,0 +1,788 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 职场口语练习 App PRD v1.2 · 核心摘取</title>
+<style>
+  :root{
+    --ink:#191c20; --ink-2:#3c444d; --muted:#6b7480; --line:#e2e5e9;
+    --paper:#f6f5f2; --card:#fff;
+    --accent:#0e5a56; --accent-soft:#e7f1ef;
+    --s-draft:#7b828c; --s-play:#2563eb; --s-rec:#0f766e; --s-asr:#b45309;
+    --s-done:#12805c; --s-bad:#c2410c; --s-off:#4b5563;
+    --shadow:0 1px 2px rgba(20,25,30,.05), 0 8px 24px -18px rgba(20,25,30,.35);
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+    font-size:15px; line-height:1.75; letter-spacing:.01em;
+  }
+  .wrap{max-width:1180px; margin:0 auto; padding:0 22px 80px}
+
+  /* ---------- 头部 ---------- */
+  header.top{
+    background:linear-gradient(180deg,#123f3c 0%,#0e5a56 100%);
+    color:#eef4f2; padding:44px 0 38px; margin-bottom:0;
+  }
+  header.top .wrap{padding-bottom:0}
+  .kicker{
+    display:inline-block; font-size:11.5px; letter-spacing:.18em; text-transform:uppercase;
+    color:#9fd0c9; border:1px solid rgba(159,208,201,.35); border-radius:999px;
+    padding:3px 11px; margin-bottom:16px;
+  }
+  h1{font-size:30px; line-height:1.3; margin:0 0 10px; font-weight:700; letter-spacing:-.01em}
+  .sub{color:#c3dcd7; font-size:14.5px; max-width:78ch; margin:0 0 20px}
+  .meta{display:flex; flex-wrap:wrap; gap:8px 26px; font-size:12.5px; color:#a9c9c4; border-top:1px solid rgba(255,255,255,.14); padding-top:16px}
+  .meta b{color:#e8f2ef; font-weight:600}
+
+  /* ---------- 导航 ---------- */
+  nav.jump{
+    position:sticky; top:0; z-index:20; background:rgba(246,245,242,.94);
+    backdrop-filter:blur(8px); border-bottom:1px solid var(--line);
+  }
+  nav.jump ul{display:flex; gap:2px; overflow-x:auto; list-style:none; margin:0 auto; padding:0 22px; max-width:1180px}
+  nav.jump a{
+    display:block; white-space:nowrap; padding:12px 12px; font-size:13px; color:var(--ink-2);
+    text-decoration:none; border-bottom:2px solid transparent;
+  }
+  nav.jump a:hover{color:var(--accent); border-bottom-color:var(--accent)}
+  nav.jump a:focus-visible{outline:2px solid var(--accent); outline-offset:-2px; border-radius:4px}
+
+  /* ---------- 章节 ---------- */
+  section{padding-top:52px; scroll-margin-top:52px}
+  .sec-head{display:flex; align-items:baseline; gap:14px; border-bottom:2px solid var(--ink); padding-bottom:10px; margin-bottom:22px}
+  .sec-no{font-size:12px; font-weight:700; letter-spacing:.14em; color:var(--accent); flex:none}
+  h2{font-size:21px; margin:0; font-weight:700; letter-spacing:-.005em}
+  h3{font-size:15.5px; margin:30px 0 10px; font-weight:700; color:var(--ink)}
+  h3 .n{color:var(--accent); font-variant-numeric:tabular-nums; margin-right:8px; font-size:13px}
+  p{margin:0 0 12px; max-width:82ch}
+  .lead{font-size:15.5px; color:var(--ink-2)}
+  strong{font-weight:650}
+  em{font-style:normal; background:linear-gradient(transparent 62%, #d8ece8 62%); padding:0 1px}
+
+  /* ---------- 卡片 / 提示 ---------- */
+  .grid{display:grid; gap:14px}
+  .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 18px; box-shadow:var(--shadow)}
+  .card h4{margin:0 0 6px; font-size:14px; font-weight:700}
+  .card p{margin:0; font-size:13.5px; color:var(--ink-2); line-height:1.7}
+  .card .tagline{display:block; font-size:11.5px; letter-spacing:.08em; color:var(--muted); margin-bottom:6px}
+
+  .note{
+    background:var(--accent-soft); border-left:3px solid var(--accent); border-radius:0 8px 8px 0;
+    padding:14px 18px; margin:18px 0; font-size:14px; color:#123c39;
+  }
+  .note b{color:#0b3b38}
+  .warn{
+    background:#fdf3ea; border-left:3px solid #c2410c; border-radius:0 8px 8px 0;
+    padding:14px 18px; margin:18px 0; font-size:14px; color:#6b2c10;
+  }
+  .note p:last-child,.warn p:last-child{margin-bottom:0}
+
+  /* ---------- 表格 ---------- */
+  .tw{overflow-x:auto; border:1px solid var(--line); border-radius:10px; background:var(--card); margin:14px 0 6px; box-shadow:var(--shadow)}
+  table{border-collapse:collapse; width:100%; min-width:640px; font-size:13.5px}
+  caption{caption-side:top; text-align:left; padding:12px 16px 10px; font-size:12px; color:var(--muted); letter-spacing:.04em}
+  th,td{padding:10px 14px; text-align:left; vertical-align:top; border-bottom:1px solid var(--line); line-height:1.65}
+  thead th{background:#f2f3f1; font-weight:650; font-size:12.5px; color:var(--ink-2); white-space:nowrap; border-bottom:1px solid #d5d9dd}
+  tbody tr:last-child td{border-bottom:0}
+  tbody tr:hover td{background:#fafbfa}
+  td code,th code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12.2px; background:#f1f2f0; padding:1px 5px; border-radius:4px; color:#234}
+  .num{font-variant-numeric:tabular-nums; white-space:nowrap}
+  .nowrap{white-space:nowrap}
+  .cmt{color:var(--muted); font-size:12.5px}
+
+  /* ---------- 状态胶囊 ---------- */
+  .chip{display:inline-block; font-size:12px; line-height:1.5; padding:1px 9px; border-radius:999px; border:1px solid; white-space:nowrap; font-weight:600}
+  .c-draft{color:var(--s-draft); border-color:#c9ced5; background:#f4f5f6}
+  .c-play{color:#1d4ed8; border-color:#bcd0f7; background:#eef3fe}
+  .c-rec{color:#0f5f5a; border-color:#b5dad5; background:#e9f4f2}
+  .c-asr{color:#96500b; border-color:#f0d3b3; background:#fdf4ea}
+  .c-done{color:#0f6b4c; border-color:#b7ddcc; background:#eaf5f0}
+  .c-bad{color:#a63a0b; border-color:#f1c6b0; background:#fdf0e9}
+  .c-off{color:#3f4855; border-color:#cdd3da; background:#f2f4f6}
+
+  /* ---------- 图 ---------- */
+  figure{margin:20px 0 6px; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px 18px 10px; box-shadow:var(--shadow)}
+  figure svg{display:block; width:100%; height:auto}
+  figcaption{font-size:12.5px; color:var(--muted); margin-top:8px; padding-top:8px; border-top:1px dashed var(--line)}
+  .legend{display:flex; flex-wrap:wrap; gap:14px; font-size:12px; color:var(--muted); margin-top:10px}
+  .legend span{display:inline-flex; align-items:center; gap:6px}
+  .legend i{width:22px; height:0; border-top:2px solid var(--ink-2); display:inline-block}
+  .legend i.dash{border-top-style:dashed}
+
+  /* ---------- 流程条 ---------- */
+  .flow{display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; font-size:13px; color:var(--ink-2); background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 16px; margin:14px 0}
+  .flow b{font-weight:650; color:var(--ink); background:#f2f3f1; border-radius:6px; padding:2px 8px}
+  .flow .ar{color:#9aa2ac}
+
+  ul.tight{margin:6px 0 12px; padding-left:20px}
+  ul.tight li{margin:4px 0; max-width:80ch}
+  .kv{display:grid; grid-template-columns:88px 1fr; gap:6px 12px; font-size:13.5px; margin:8px 0 0}
+  .kv dt{color:var(--muted); font-size:12.5px; padding-top:2px}
+  .kv dd{margin:0}
+
+  footer{margin-top:64px; padding-top:20px; border-top:1px solid var(--line); font-size:12.5px; color:var(--muted)}
+  footer p{max-width:90ch}
+
+  @media (max-width:860px){
+    .g2,.g3{grid-template-columns:1fr}
+    h1{font-size:24px}
+    body{font-size:14.5px}
+    .sec-head{gap:10px}
+  }
+  @media print{
+    body{background:#fff; font-size:11pt}
+    nav.jump{display:none}
+    header.top{background:#fff; color:#000; border-bottom:2px solid #000}
+    .kicker,.sub,.meta{color:#333}
+    section{page-break-inside:auto; padding-top:24px}
+    figure,.tw,.card{box-shadow:none}
+    thead{display:table-header-group}
+    tr,figure,.card{page-break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <span class="kicker">PRD v1.2 · 工程规格重写版</span>
+    <h1>AI 职场口语练习 App · 核心规格摘取</h1>
+    <p class="sub">从 v1.2 完整版 PRD 中抽取六块可直接用于评审与开发对齐的内容：项目目标、角色与权限、状态流转与状态可用操作、核心页面字段与校验、四类重点异常场景、指标与风险兼容。</p>
+    <div class="meta">
+      <span><b>来源</b>　AI 职场口语练习 App PRD v1.2（工程规格重写 · 格式规范）</span>
+      <span><b>平台</b>　iOS 16+ / 仅 iPhone</span>
+      <span><b>范围</b>　MVP，8 场景</span>
+      <span><b>摘取口径</b>　只保留规格与约束，不保留背景叙述</span>
+    </div>
+  </div>
+</header>
+
+<nav class="jump" aria-label="章节导航">
+  <ul>
+    <li><a href="#s1">一 · 项目目标</a></li>
+    <li><a href="#s2">二 · 角色与权限</a></li>
+    <li><a href="#s3">三 · 状态流转</a></li>
+    <li><a href="#s4">四 · 页面字段与校验</a></li>
+    <li><a href="#s5">五 · 重点异常场景</a></li>
+    <li><a href="#s6">六 · 指标风险兼容</a></li>
+  </ul>
+</nav>
+
+<div class="wrap">
+
+<!-- ============ 1 ============ -->
+<section id="s1">
+  <div class="sec-head"><span class="sec-no">01</span><h2>项目目标</h2></div>
+
+  <p class="lead">为职场新人及外企基层员工提供<strong>低压力、可重复</strong>的 AI 角色扮演英语口语练习。用 5 分钟短场景解决"不敢开口、表达不地道、缺少真实对话环境"三个问题。产品优先服务<strong>「职场能用、敢开口」</strong>，不做应试提分工具。</p>
+
+  <div class="grid g3" style="margin-top:18px">
+    <div class="card">
+      <span class="tagline">用户目标</span>
+      <h4>敢开口、说得得体</h4>
+      <p>5 分钟完成一次有任务目标的真实对话练习，练完知道哪句不对、下一句怎么说。</p>
+    </div>
+    <div class="card">
+      <span class="tagline">业务目标</span>
+      <h4>验证留存与付费意愿</h4>
+      <p>单活跃用户月成本 ≤2 元；免费日限 2 场 + 订阅转化；MVP 只验证这两件事，不铺量。</p>
+    </div>
+    <div class="card">
+      <span class="tagline">体验目标</span>
+      <h4>不打断、可执行、可回看</h4>
+      <p>对话流畅不打断，反馈轻量可执行，学习闭环可回看可复练。</p>
+    </div>
+  </div>
+
+  <h3><span class="n">1.1</span>MVP 范围与硬边界</h3>
+  <div class="tw">
+    <table>
+      <caption>范围按「做什么 / 不做什么」成对给出，越界即视为范围蔓延</caption>
+      <thead><tr><th style="width:96px">维度</th><th>MVP 内</th><th>MVP 外（验收不纳入、不作为 P0 阻塞）</th></tr></thead>
+      <tbody>
+        <tr><td>平台</td><td>iOS 16+，仅 iPhone；TestFlight 内测优先，后续提审 App Store</td><td>Android、Web、小程序、B 端；iPad 仅兼容运行，不专门适配</td></tr>
+        <tr><td>内容</td><td>8 个通用场景（职场 E01–E04 + 日常 D01–D04），5 分钟/场，6–10 轮，线性主线 + 最多 1–2 个收敛分支</td><td>自由闲聊、跟读模仿、随机问答、模拟面试长场景、语法专题库、长期成长曲线</td></tr>
+        <tr><td>功能</td><td>回合制语音对话、AI 字幕、中文折叠、三级提示、四维反馈、单句重录对比、单场报告、口语错题本、表达本、轻打卡、免费额度 + 订阅、自建轻后台 CMS</td><td>青少年模式、微信登录、导出 PDF、高级评估模式差异化、家庭共享</td></tr>
+        <tr><td>人群</td><td>仅成年人，产品定级 17+</td><td>不做青少年模式</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3><span class="n">1.2</span>主线流程（唯一正路径）</h3>
+  <div class="flow">
+    <b>选场景</b><span class="ar">→</span><b>角色/任务目标</b><span class="ar">→</span><b>AI 开场</b><span class="ar">→</span><b>按住说话</b><span class="ar">→</span><b>转写 + 大错轻提示</b><span class="ar">→</span><b>三级提示（可选）</b><span class="ar">→</span><b>AI 回复</b><span class="ar">→</span><b>6–10 轮</b><span class="ar">→</span><b>单场报告</b><span class="ar">→</span><b>重录对比 / 收藏</b><span class="ar">→</span><b>错题本复练</b>
+  </div>
+</section>
+
+<!-- ============ 2 ============ -->
+<section id="s2">
+  <div class="sec-head"><span class="sec-no">02</span><h2>角色与权限</h2></div>
+
+  <p>系统有两套完全隔离的角色域：<strong>客户端用户</strong>（只操作自己的练习数据）与<strong>后台 CMS</strong>（操作内容与版本）。两端不共享账号体系，CMS 权限按"编辑 / 审核 / 发布"三权分置。</p>
+
+  <h3><span class="n">2.1</span>客户端角色</h3>
+  <div class="tw">
+    <table>
+      <caption>客户端不做角色权限控制，差异只体现在额度与权益</caption>
+      <thead><tr><th style="width:150px">角色</th><th>描述</th><th>核心诉求</th><th style="width:150px">权益差异</th></tr></thead>
+      <tbody>
+        <tr><td><strong>职场新人（主）</strong></td><td>工作 0–3 年，需用英语开会、同步、请假、面试</td><td>敢开口、礼貌得体、可重复练</td><td rowspan="2">无差别，均为免费用户或订阅会员</td></tr>
+        <tr><td><strong>外企基层员工（次）</strong></td><td>日常需与外籍同事沟通</td><td>地道表达、会议异议、进度同步</td></tr>
+        <tr><td><strong>免费用户</strong></td><td>8 场景全开放，每日最多 2 场完整练习</td><td>判断产品是否值得付费</td><td>日限 2 场；核心功能不阉割</td></tr>
+        <tr><td><strong>订阅会员</strong></td><td>月卡 / 季卡自动续订</td><td>持续练习与进阶评估</td><td>不限次数、后续新场景；单日 20 场软上限</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3><span class="n">2.2</span>后台 CMS 角色权限矩阵</h3>
+  <div class="tw">
+    <table>
+      <caption>核心设计：<strong>能编辑的不能上线，能上线的不能编辑，能审核的不能改内容</strong>——三权分置，避免一个人把内容改坏又直接发布</caption>
+      <thead><tr><th style="width:120px">角色</th><th>可操作</th><th>不可操作</th></tr></thead>
+      <tbody>
+        <tr><td><strong>运营</strong></td><td>新建 / 编辑场景、节点、提示、易错点；<em>提交审核</em>；查看埋点</td><td>上线、回滚、审核终审、权限管理</td></tr>
+        <tr><td><strong>审核（外教）</strong></td><td>查看内容、<em>终审通过 / 驳回</em>、填写意见</td><td>编辑内容、上线、权限管理</td></tr>
+        <tr><td><strong>管理员</strong></td><td>上下架、版本回滚、权限分配、审计日志查看</td><td><em>直接编辑业务内容</em></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3><span class="n">2.3</span>权限与边界铁律</h3>
+  <ul class="tight">
+    <li><strong>登录唯一入口：</strong>MVP 仅 Apple 登录，不做微信登录；仅同步错题、收藏、记录、打卡四类数据，不强制填资料。</li>
+    <li><strong>权益以服务端为准：</strong>客户端缓存只做展示宽限；同一 Apple ID 多设备以服务端权益为准。</li>
+    <li><strong>额度不可本地篡改：</strong>以服务端 <code>DailyQuota</code> 原子扣减为准，改设备时间无效。</li>
+    <li><strong>审计仅管理员可见：</strong>操作日志记录「谁、何时、对哪个对象、做了什么、变更前后值」，保留 180 天。</li>
+    <li><strong>数据删除权在用户：</strong>录音默认删除、主动保存仅留 30 天；支持单条删除 / 一键清空 / 注销（7 天内清除）/ 导出。</li>
+    <li><strong>订阅中注销需前置提示：</strong>提示先「管理订阅」，避免用户丢权益。</li>
+  </ul>
+</section>
+
+<!-- ============ 3 ============ -->
+<section id="s3">
+  <div class="sec-head"><span class="sec-no">03</span><h2>状态流转与各状态允许操作</h2></div>
+
+  <div class="note">
+    <p><b>本文档没有「单据审批」域</b>，状态机分布在三条互不耦合的链路上：<strong>对话会话链</strong>（用户练习）、<strong>内容审核链</strong>（CMS 场景发布）、<strong>订阅权益链</strong>（IAP）。下文三条链路分别给出流转图与状态可用操作表，提交 / 撤回 / 驳回 / 审批四个动作对应到内容审核链与订阅链。</p>
+  </div>
+
+  <h3><span class="n">3.1</span>对话会话状态机</h3>
+  <figure>
+    <svg viewBox="0 0 960 400" role="img" aria-labelledby="f1t f1d">
+      <title id="f1t">对话页状态机流转图</title>
+      <desc id="f1d">从场景详情开始，经 AI 开场播放、等待录音、录音、识别、显示转写、同轮反馈、AI 回复生成、AI 播放，循环进入下一轮，末轮进入报告生成与报告页；AI 播放中可回到等待录音，同轮反馈可重录，任意状态可重新开始回到场景详情。</desc>
+      <defs>
+        <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#5b6470"/>
+        </marker>
+        <marker id="ar-d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#c2410c"/>
+        </marker>
+      </defs>
+
+      <!-- 行1 -->
+      <g font-family="inherit" text-anchor="middle">
+        <rect x="20" y="48" width="150" height="56" rx="9" fill="#f4f5f6" stroke="#c9ced5"/>
+        <text x="95" y="72" font-size="14" font-weight="600" fill="#191c20">场景详情</text>
+        <text x="95" y="91" font-size="10.5" fill="#6b7480">选难度 · 看任务目标</text>
+
+        <rect x="190" y="48" width="150" height="56" rx="9" fill="#eef3fe" stroke="#bcd0f7"/>
+        <text x="265" y="72" font-size="14" font-weight="600" fill="#191c20">AI 开场播放中</text>
+        <text x="265" y="91" font-size="10.5" fill="#1d4ed8">禁录音 · 麦克风置灰</text>
+
+        <rect x="360" y="48" width="150" height="56" rx="9" fill="#e9f4f2" stroke="#b5dad5"/>
+        <text x="435" y="72" font-size="14" font-weight="600" fill="#191c20">等待用户录音</text>
+        <text x="435" y="91" font-size="10.5" fill="#0f5f5a">仅本态可录音</text>
+
+        <rect x="530" y="48" width="150" height="56" rx="9" fill="#e9f4f2" stroke="#b5dad5"/>
+        <text x="605" y="72" font-size="14" font-weight="600" fill="#191c20">录音中</text>
+        <text x="605" y="91" font-size="10.5" fill="#0f5f5a">按住说话 · 松手提交</text>
+
+        <rect x="700" y="48" width="150" height="56" rx="9" fill="#fdf4ea" stroke="#f0d3b3"/>
+        <text x="775" y="72" font-size="14" font-weight="600" fill="#191c20">识别中</text>
+        <text x="775" y="91" font-size="10.5" fill="#96500b">loading · 禁重复提交</text>
+      </g>
+
+      <!-- 行2 从右到左 -->
+      <g font-family="inherit" text-anchor="middle">
+        <rect x="700" y="208" width="150" height="56" rx="9" fill="#eaf5f0" stroke="#b7ddcc"/>
+        <text x="775" y="232" font-size="13" font-weight="600" fill="#191c20">显示转写 + 大错提示</text>
+        <text x="775" y="251" font-size="10.5" fill="#0f6b4c">不扣轮次 · 不扣分</text>
+
+        <rect x="530" y="208" width="150" height="56" rx="9" fill="#f4f5f6" stroke="#c9ced5"/>
+        <text x="605" y="232" font-size="14" font-weight="600" fill="#191c20">同轮反馈态</text>
+        <text x="605" y="251" font-size="10.5" fill="#6b7480">提示 / 重录 / 继续</text>
+
+        <rect x="360" y="208" width="150" height="56" rx="9" fill="#f4f5f6" stroke="#c9ced5"/>
+        <text x="435" y="232" font-size="14" font-weight="600" fill="#191c20">AI 回复生成中</text>
+        <text x="435" y="251" font-size="10.5" fill="#6b7480">LLM 超时走兜底</text>
+
+        <rect x="190" y="208" width="150" height="56" rx="9" fill="#eef3fe" stroke="#bcd0f7"/>
+        <text x="265" y="232" font-size="14" font-weight="600" fill="#191c20">AI 播放中</text>
+        <text x="265" y="251" font-size="10.5" fill="#1d4ed8">TTS 结束才可录音</text>
+
+        <rect x="20" y="208" width="150" height="56" rx="9" fill="#f4f5f6" stroke="#c9ced5"/>
+        <text x="95" y="232" font-size="14" font-weight="600" fill="#191c20">报告生成中</text>
+        <text x="95" y="251" font-size="10.5" fill="#6b7480">异步 · 轮询 30s</text>
+      </g>
+
+      <rect x="20" y="320" width="150" height="56" rx="9" fill="#eaf5f0" stroke="#b7ddcc" font-family="inherit" text-anchor="middle"/>
+      <text x="95" y="344" font-size="14" font-weight="600" fill="#191c20">报告页</text>
+      <text x="95" y="363" font-size="10.5" fill="#0f6b4c">四维分 + 纠错 + 收藏</text>
+
+      <!-- 箭头 -->
+      <g stroke="#5b6470" stroke-width="1.6" fill="none" marker-end="url(#ar)">
+        <path d="M170,76 H186"/>
+        <path d="M340,76 H356"/>
+        <path d="M510,76 H526"/>
+        <path d="M680,76 H696"/>
+        <path d="M775,104 V204"/>
+        <path d="M700,236 H684"/>
+        <path d="M530,236 H514"/>
+        <path d="M360,236 H344"/>
+        <path d="M190,236 H174"/>
+        <path d="M95,264 V316"/>
+        <path d="M265,208 V150 H435 V108"/>
+      </g>
+      <!-- 自环 重录 -->
+      <path d="M566,208 C556,176 654,176 644,208" stroke="#5b6470" stroke-width="1.6" fill="none" marker-end="url(#ar)"/>
+      <!-- 重新开始 -->
+      <path d="M435,48 V24 H95 V44" stroke="#c2410c" stroke-width="1.5" stroke-dasharray="5 4" fill="none" marker-end="url(#ar-d)"/>
+
+      <g font-family="inherit" font-size="10.5" fill="#6b7480">
+        <text x="178" y="66" text-anchor="middle">开始</text>
+        <text x="348" y="66" text-anchor="middle">TTS 结束</text>
+        <text x="518" y="66" text-anchor="middle">按住说话</text>
+        <text x="688" y="66" text-anchor="middle">松手提交</text>
+        <text x="788" y="160">ASR 成功</text>
+        <text x="605" y="172" text-anchor="middle" fill="#b45309">重录（不增轮次）</text>
+        <text x="450" y="150" fill="#5b6470">下一轮</text>
+        <text x="300" y="18" fill="#c2410c">重新开始（二次确认）· 消耗新额度</text>
+      </g>
+    </svg>
+    <figcaption>图 1　对话会话状态机：实线为正向流转，橙色虚线为可随时触发的「重新开始」。ASR 失败分支见下表，图中未画以免干扰主线。</figcaption>
+  </figure>
+
+  <div class="tw">
+    <table>
+      <caption>全部 11 条迁移，含失败分支与约束（对应原文 5.1）</caption>
+      <thead><tr><th style="width:150px">当前状态</th><th style="width:140px">触发 / 事件</th><th style="width:170px">下一状态</th><th>约束</th></tr></thead>
+      <tbody>
+        <tr><td><span class="chip c-draft">场景详情</span></td><td>点击开始</td><td>AI 开场播放中</td><td>—</td></tr>
+        <tr><td><span class="chip c-play">AI 开场播放中</span></td><td>TTS 播放结束</td><td>等待用户录音</td><td>播放中禁止录音，麦克风按钮置灰并提示</td></tr>
+        <tr><td><span class="chip c-rec">等待用户录音</span></td><td>按住说话</td><td>录音中</td><td>仅本状态可录音</td></tr>
+        <tr><td><span class="chip c-rec">录音中</span></td><td>松手提交</td><td>识别中</td><td>按钮 loading，禁止重复提交</td></tr>
+        <tr><td><span class="chip c-asr">识别中</span></td><td>ASR 成功</td><td>显示转写 + 大错轻提示</td><td>不扣轮次、不扣分</td></tr>
+        <tr><td><span class="chip c-asr">识别中</span></td><td><strong>ASR 失败</strong></td><td>识别失败，提示重录</td><td>连续 3 次失败给「跳过本轮」，不扣轮次</td></tr>
+        <tr><td><span class="chip c-done">显示转写 + 大错提示</span></td><td>点提示 / 重录</td><td>同轮反馈态</td><td>提示不自动弹、不扣分；重录不增轮次</td></tr>
+        <tr><td><span class="chip c-draft">同轮反馈态</span></td><td>用户确认继续</td><td>AI 回复生成中</td><td>—</td></tr>
+        <tr><td><span class="chip c-draft">AI 回复生成中</span></td><td>LLM 返回</td><td>AI 播放中</td><td>超时走兜底回复，<strong>该轮不计分</strong></td></tr>
+        <tr><td><span class="chip c-play">AI 播放中</span></td><td>TTS 结束</td><td>等待用户录音（下一轮）／ 报告生成中（末轮）</td><td>播放中禁止录音</td></tr>
+        <tr><td><span class="chip c-draft">报告生成中</span></td><td>生成完成</td><td>报告页</td><td>—</td></tr>
+        <tr><td><span class="chip c-off">任意对话中状态</span></td><td>重新开始（二次确认）</td><td>场景详情</td><td>清空本场记录，<strong>消耗新额度</strong></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3><span class="n">3.2</span>内容审核状态机（CMS）</h3>
+  <figure>
+    <svg viewBox="0 0 960 300" role="img" aria-labelledby="f2t f2d">
+      <title id="f2t">CMS 内容审核状态机</title>
+      <desc id="f2d">初稿由运营提交进入自检，自检通过进入外教终审，终审通过由管理员发布上线；终审可驳回或任意步骤回退至初稿并必填原因；已上线可下架为已下架，并支持回滚到上一不可变版本。</desc>
+      <g font-family="inherit" text-anchor="middle">
+        <rect x="30" y="46" width="150" height="62" rx="9" fill="#f4f5f6" stroke="#c9ced5"/>
+        <text x="105" y="72" font-size="14" font-weight="600" fill="#191c20">初稿</text>
+        <text x="105" y="91" font-size="10.5" fill="#6b7480">运营编辑中 · 可反复改</text>
+
+        <rect x="250" y="46" width="150" height="62" rx="9" fill="#fdf4ea" stroke="#f0d3b3"/>
+        <text x="325" y="72" font-size="14" font-weight="600" fill="#191c20">自检</text>
+        <text x="325" y="91" font-size="10.5" fill="#96500b">运营 checklist</text>
+
+        <rect x="470" y="46" width="150" height="62" rx="9" fill="#eef3fe" stroke="#bcd0f7"/>
+        <text x="545" y="72" font-size="14" font-weight="600" fill="#191c20">外教终审</text>
+        <text x="545" y="91" font-size="10.5" fill="#1d4ed8">通过 / 驳回 · 必填意见</text>
+
+        <rect x="690" y="46" width="150" height="62" rx="9" fill="#eaf5f0" stroke="#b7ddcc"/>
+        <text x="765" y="72" font-size="14" font-weight="600" fill="#191c20">已上线</text>
+        <text x="765" y="91" font-size="10.5" fill="#0f6b4c">管理员发布 · 生成版本</text>
+
+        <rect x="690" y="204" width="150" height="62" rx="9" fill="#f2f4f6" stroke="#cdd3da"/>
+        <text x="765" y="230" font-size="14" font-weight="600" fill="#191c20">已下架</text>
+        <text x="765" y="249" font-size="10.5" fill="#4b5563">online=false · 对用户不可见</text>
+      </g>
+      <g stroke="#5b6470" stroke-width="1.6" fill="none" marker-end="url(#ar)">
+        <path d="M180,77 H246"/>
+        <path d="M400,77 H466"/>
+        <path d="M620,77 H686"/>
+        <path d="M765,108 V200"/>
+      </g>
+      <path d="M545,108 V160 H105 V112" stroke="#c2410c" stroke-width="1.5" stroke-dasharray="5 4" fill="none" marker-end="url(#ar-d)"/>
+      <path d="M700,46 C690,16 800,16 800,46" stroke="#5b6470" stroke-width="1.5" stroke-dasharray="4 4" fill="none" marker-end="url(#ar)"/>
+      <g font-family="inherit" font-size="10.5" fill="#6b7480">
+        <text x="213" y="66" text-anchor="middle">提交审核</text>
+        <text x="433" y="66" text-anchor="middle">自检通过</text>
+        <text x="653" y="66" text-anchor="middle">终审通过</text>
+        <text x="545" y="150" fill="#c2410c" text-anchor="middle">驳回 / 回退 · 必填原因</text>
+        <text x="778" y="160">下架</text>
+        <text x="752" y="14" fill="#5b6470" text-anchor="middle">回滚上一版本</text>
+      </g>
+    </svg>
+    <figcaption>图 2　内容审核链：<strong>编辑权、审核权、发布权三权分置</strong>；驳回与回退都必须填写原因并随场景版本留存。</figcaption>
+  </figure>
+
+  <div class="tw">
+    <table>
+      <caption>内容状态 × 允许操作（对应原文 22.1 / 22.2 / 22.3）</caption>
+      <thead><tr><th style="width:120px">状态</th><th style="width:110px">归属角色</th><th>允许操作</th><th>禁止 / 前置条件</th></tr></thead>
+      <tbody>
+        <tr><td><span class="chip c-draft">初稿</span></td><td>运营</td><td>编辑场景 / 节点 / 分支 / 提示 / 易错点；<strong>提交审核</strong></td><td>不可直接上线</td></tr>
+        <tr><td><span class="chip c-asr">自检</span></td><td>运营</td><td>过 checklist；<strong>回退至初稿</strong>（填原因）；提交外教终审</td><td>checklist 未过不可提交</td></tr>
+        <tr><td><span class="chip c-play">外教终审</span></td><td>审核（外教）</td><td><strong>终审通过</strong>；<strong>驳回</strong>（必须填写意见，记录随版本留存）</td><td>审核角色不可编辑内容</td></tr>
+        <tr><td><span class="chip c-done">已上线</span></td><td>管理员</td><td>下架；版本回滚（恢复上一版本快照）；查看审计</td><td>管理员不可直接编辑业务内容；上线前必须过全部前置校验</td></tr>
+        <tr><td><span class="chip c-off">已下架</span></td><td>管理员</td><td>重新上架（需重过前置校验）；回滚</td><td>对用户不可见，历史版本不删除</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="note">
+    <p><b>上线前置校验（硬闸门，任一不过禁止上线）：</b>① 所有轮次 TTS 缓存地址必须存在且可访问；② 所有分支必须收敛、所有节点必须有提示、必填字段完整；③ 校验失败要<strong>列出具体节点</strong>，不能只报"校验失败"。</p>
+  </div>
+
+  <h3><span class="n">3.3</span>订阅权益状态机</h3>
+  <div class="tw">
+    <table>
+      <caption>权益一律以服务端校验为准，客户端缓存只做展示宽限</caption>
+      <thead><tr><th style="width:130px">当前状态</th><th style="width:170px">触发 / 事件</th><th style="width:180px">下一状态</th><th>约束</th></tr></thead>
+      <tbody>
+        <tr><td><span class="chip c-draft">未订阅</span></td><td>购买成功 / 恢复购买</td><td><span class="chip c-done">订阅生效</span></td><td>服务端校验为准，客户端不自判</td></tr>
+        <tr><td><span class="chip c-done">订阅生效</span></td><td>到期未续订</td><td><span class="chip c-off">已过期</span>，降级免费</td><td>历史数据保留；续订成功后下个自然日恢复权益</td></tr>
+        <tr><td><span class="chip c-done">订阅生效</span></td><td>用户退款 / 撤销</td><td><span class="chip c-bad">已退款</span>，即时撤销权益</td><td>按 Apple 回调更新 <code>status=refunded</code>；<strong>已用场次不追扣</strong></td></tr>
+        <tr><td><span class="chip c-done">订阅生效</span></td><td>校验失败 / 网络异常</td><td><span class="chip c-asr">权益待定</span>，本地宽限 24h</td><td>24h 内仍失败则降级免费；恢复购买必须能找回有效订阅</td></tr>
+        <tr><td><span class="chip c-off">已过期 / 已退款</span></td><td>重新购买</td><td><span class="chip c-done">订阅生效</span></td><td>降级后免费额度立即生效，历史数据不删</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============ 4 ============ -->
+<section id="s4">
+  <div class="sec-head"><span class="sec-no">04</span><h2>核心页面字段与校验规则</h2></div>
+
+  <p>客户端只有 4 个承载规格的页面：场景详情、对话页、报告页、订阅页；外加 CMS 场景编辑表单。逐页给字段、默认态、校验与硬约束。</p>
+
+  <h3><span class="n">4.1</span>场景详情页</h3>
+  <div class="tw">
+    <table>
+      <thead><tr><th style="width:150px">字段</th><th style="width:90px">必填</th><th>展示规则 / 校验</th></tr></thead>
+      <tbody>
+        <tr><td>场景名称</td><td>是</td><td>编号 E01–E04（职场）、D01–D04（日常）+ 名称；分类决定 tab 归属</td></tr>
+        <tr><td>角色关系</td><td>是</td><td>AI 角色 vs 用户角色 + 关系描述，如「你 → 直属经理」</td></tr>
+        <tr><td>任务目标</td><td>是</td><td>一句话任务，用户进对话前必须能看到</td></tr>
+        <tr><td>难度</td><td>是</td><td>初级 / 中级 / 高级 → 映射 A2 / B1 / B2；<strong>首次选择，MVP 不做自适应</strong></td></tr>
+        <tr><td>预计时长</td><td>是</td><td>固定 5 分钟/场</td></tr>
+        <tr><td>核心句型预览</td><td>否</td><td>可配置隐藏；显示则不得泄露完整答案句</td></tr>
+        <tr><td>已练习 / 最高分</td><td>—</td><td>有历史记录才显示；记录最好成绩与练习次数</td></tr>
+        <tr><td>解锁状态</td><td>—</td><td><strong>全部场景开放，不锁场景</strong>；免费用户同样可进任意场景</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3><span class="n">4.2</span>对话页</h3>
+  <div class="tw">
+    <table>
+      <thead><tr><th style="width:150px">页面元素</th><th style="width:150px">出现时机</th><th>规则与硬约束</th></tr></thead>
+      <tbody>
+        <tr><td>AI 英文字幕</td><td>常驻</td><td>AI 说话即出字幕，与 TTS 同步</td></tr>
+        <tr><td>【中文】折叠</td><td>常驻，默认收起</td><td>用户主动展开；不自动翻译</td></tr>
+        <tr><td>用户转写</td><td>提交后</td><td>标注「识别文本」；<strong>不实时飘字</strong>；识别明显错误允许重录覆盖</td></tr>
+        <tr><td>大错轻提示</td><td>转写出现后</td><td>影响理解或严重不得体才提示；<strong>不打断、不扣分、可忽略</strong>；记入报告与错题本</td></tr>
+        <tr><td>三级提示按钮</td><td>同轮反馈态</td><td>关键词 → 句型 → 完整参考句（附中文）；<strong>用户主动逐级解锁，不自动弹</strong>；次数记入报告，不扣分</td></tr>
+        <tr><td>按住说话 / 提交</td><td>等待用户录音</td><td>按住说话、松手提交；录音启动 ≤300ms；提交后按钮 loading 禁重复提交</td></tr>
+        <tr><td>单句重录</td><td>收到反馈后</td><td>展示新旧对比，<strong>只标改善点与遗留问题</strong>；不增轮次</td></tr>
+        <tr><td>重新开始</td><td>右上角，任意状态</td><td>二次确认后清空本场记录，从头走角色扮演；<strong>消耗新额度</strong>，确认文案须明示</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="warn">
+    <p><b>四条不可协商的硬约束：</b>① TTS 与录音<strong>硬互斥</strong>，播放中麦克风置灰并提示「AI 说完再开口」；② 识别中禁止重复提交；③ 重录只在收到反馈后可用；④ 不做后台持续收音、不支持中途回退上一轮、不做连续自由聊天。来电 / 蓝牙切换：先停 TTS，恢复后录音可用，<strong>不丢轮次</strong>。</p>
+  </div>
+
+  <h3><span class="n">4.3</span>报告页</h3>
+  <div class="tw">
+    <table>
+      <thead><tr><th style="width:150px">模块</th><th style="width:170px">字段</th><th>规则 / 校验</th></tr></thead>
+      <tbody>
+        <tr><td>综合分</td><td><code>total_score</code></td><td>0–100 整数；<code>finished</code> 时必填；生成中返回 <code>pending</code>，按 2s 轮询上限 30s</td></tr>
+        <tr><td>四维分项</td><td>语法 / 发音 / 流利度 / 自然度</td><td>各 0–100 + 分项标签；发音只到「可理解度 + 单词级风险」，<strong>不承诺音素级</strong></td></tr>
+        <tr><td>评语</td><td>一句话温和评语</td><td>文字展示为主；用户点播放再 TTS，避免打断与成本</td></tr>
+        <tr><td>纠错汇总</td><td>原句 / 正确版本 / 问题说明</td><td>大错 + 小错都进小结；不堆语法术语</td></tr>
+        <tr><td>地道表达推荐</td><td>替换句 2–3 条</td><td>商务场景重点；可一键收藏进表达本（带原对话上下文）</td></tr>
+        <tr><td>提示使用次数</td><td><code>hint_count</code></td><td>只统计不扣分，作为「平均提示次数」指标分子</td></tr>
+        <tr><td>重录对比入口</td><td>新旧结果</td><td>新旧并存，通过 <code>parent_round_id</code> 关联被重录轮次</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3><span class="n">4.4</span>订阅页与付费墙</h3>
+  <div class="tw">
+    <table>
+      <thead><tr><th style="width:140px">项目</th><th>规则</th></tr></thead>
+      <tbody>
+        <tr><td>月卡</td><td>19 元/月，自动续订，无试用期</td></tr>
+        <tr><td>季卡</td><td>49 元/季，自动续订，无试用期</td></tr>
+        <tr><td>促销价</td><td>MVP 不做首月优惠；如配置须标明原价与优惠期</td></tr>
+        <tr><td>地区价格</td><td>以 App Store Connect 配置为准，<strong>客户端不硬编码价格</strong></td></tr>
+        <tr><td>家庭共享</td><td>MVP 不支持，订阅页须明确说明</td></tr>
+        <tr><td>恢复购买</td><td>付费墙与设置页各一个入口；StoreKit 2 拉交易 → 服务端校验 → 写回权益；失败提示「未找到有效订阅，请确认使用同一 Apple ID 购买」</td></tr>
+        <tr><td>软上限文案</td><td>会员单日 20 场，超出提示「今日练习较多，明天继续吧」；<strong>不封号、不扣权益</strong></td></tr>
+        <tr><td>校验失败文案</td><td>「网络异常，已暂按会员权益使用」；24h 后仍失败降级并提示恢复购买</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3><span class="n">4.5</span>录音上传规格（客户端校验）</h3>
+  <div class="tw">
+    <table>
+      <thead><tr><th style="width:150px">项目</th><th>规格与校验</th></tr></thead>
+      <tbody>
+        <tr><td>格式 / 采样率</td><td>AAC / m4a，16kHz 单声道，64kbps</td></tr>
+        <tr><td>时长</td><td>上限 60s，超出自动截断并提示；&lt;1s 提示重录</td></tr>
+        <tr><td>大小</td><td>单文件 ≤6MB，超限返回 <code>40001</code></td></tr>
+        <tr><td>上传超时</td><td>15s；超时按网络断开处理，<strong>不扣额度</strong></td></tr>
+        <tr><td>上传方式</td><td>服务端签发临时 URL（5 分钟有效），客户端直传后回调</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3><span class="n">4.6</span>CMS 场景表单字段校验</h3>
+  <div class="tw">
+    <table>
+      <thead><tr><th style="width:180px">字段 / 校验项</th><th style="width:110px">要求</th><th>规则</th></tr></thead>
+      <tbody>
+        <tr><td>场景名、角色、任务目标、难度、轮次、音色</td><td>必填</td><td>缺一不可保存为可提交状态</td></tr>
+        <tr><td><code>ai_line</code></td><td>≤40 词</td><td>超长截断或拒绝保存</td></tr>
+        <tr><td><code>expected_expression</code></td><td>2–4 条</td><td>少于 2 条或多于 4 条均不允许</td></tr>
+        <tr><td>提示 <code>level</code></td><td>1–3</td><td><strong>不跳级</strong>，必须逐级齐全</td></tr>
+        <tr><td>TTS 缓存地址</td><td>全部轮次</td><td>缺失任一即禁止上线；每日巡检，失效自动下架并告警</td></tr>
+        <tr><td>分支</td><td>必须收敛</td><td>每场景最多 1–2 个；不收敛即校验失败</td></tr>
+        <tr><td><code>review_status</code></td><td>枚举</td><td><code>draft / self_check / external_review / online</code>，默认 <code>draft</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3><span class="n">4.7</span>关键实体字段约束（节选）</h3>
+  <div class="tw">
+    <table>
+      <thead><tr><th style="width:150px">表.字段</th><th style="width:150px">类型</th><th>约束</th></tr></thead>
+      <tbody>
+        <tr><td>Scene.<code>scene_id</code></td><td>string(8)</td><td>主键</td></tr>
+        <tr><td>Scene.<code>online</code></td><td>bool</td><td>默认 false，建索引；下架即置 false</td></tr>
+        <tr><td>PracticeSession.<code>status</code></td><td>enum</td><td><code>in_progress / finished / abandoned</code>，默认 in_progress</td></tr>
+        <tr><td>PracticeSession.<code>total_score</code></td><td>int(0–100)</td><td><code>finished</code> 时必填</td></tr>
+        <tr><td>Round.<code>parent_round_id</code></td><td>uuid</td><td>可空，指向被重录轮次，建索引</td></tr>
+        <tr><td>Round.<code>asr_confidence</code></td><td>decimal(3,2)</td><td>0.00–1.00</td></tr>
+        <tr><td>ErrorItem.<code>dedup_key</code></td><td>string(64)</td><td><code>UNIQUE(user_id, dedup_key)</code> 去重</td></tr>
+        <tr><td>Subscription.<code>original_transaction_id</code></td><td>string(64)</td><td>唯一，防重复开通</td></tr>
+        <tr><td>DailyQuota.<code>used_count</code></td><td>int</td><td>联合主键 <code>(user_id, date)</code>；0 ≤ used ≤ limit</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============ 5 ============ -->
+<section id="s5">
+  <div class="sec-head"><span class="sec-no">05</span><h2>重点异常场景</h2></div>
+
+  <div class="warn">
+    <p><b>先说清映射关系。</b>这份 PRD 是 C 端 App，<strong>没有单据审批域</strong>，所以「驳回回填 / 审批超时 / 撤回 / 作废」四个词在原文里没有同名章节。下面按语义把它们落到文档中真实存在的机制上，<strong>逐项标注哪些有直接依据、哪些是文档缺口</strong>，缺口部分给出建议补法，不假装原文有。</p>
+  </div>
+
+  <div class="tw">
+    <table>
+      <caption>四类场景 × 本文档对应域</caption>
+      <thead><tr><th style="width:120px">模板场景</th><th style="width:200px">本文档对应机制</th><th style="width:100px">依据强度</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td><strong>驳回回填</strong></td><td>CMS 审核驳回 → 回初稿修改 → 重新提交</td><td>有直接依据</td><td>驳回必填意见、记录随版本留存；但「驳回后字段是否全量回填」原文未写明 → 见 5.1 缺口</td></tr>
+        <tr><td><strong>审批超时</strong></td><td>运行时超时（LLM / 报告 / 上传）+ 订阅 24h 宽限</td><td>部分依据</td><td><strong>内容审核环节没有任何 SLA 或超时提醒</strong> → 见 5.2 缺口</td></tr>
+        <tr><td><strong>撤回</strong></td><td>审核链回退至初稿 / 重新开始 / 中途放弃 / 退款撤销</td><td>有直接依据</td><td>四个"撤回"语义分属不同链路，不可混用</td></tr>
+        <tr><td><strong>作废</strong></td><td>场景下架 / 版本回滚 / 数据删除与注销</td><td>有直接依据</td><td>作废均不物理删除历史，一律可审计</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3><span class="n">5.1</span>驳回回填（审核链）</h3>
+  <dl class="kv">
+    <dt>触发</dt><dd>外教终审判定内容不地道、错误或不符合场景目标，执行「驳回」。</dd>
+    <dt>处理</dt><dd>驳回<strong>必须填写意见</strong>，不允许空意见驳回；场景状态回落到<strong>初稿</strong>，由运营按意见修改后重新走「初稿 → 自检 → 外教终审」全链路（原文按流程定义推导，未明说能否跳过自检，建议按不可跳过执行）；意见记录随场景版本留存，下一轮审核可看到上一轮意见。</dd>
+    <dt>边界</dt><dd>① 审核角色只能驳回、不能改内容，杜绝"边审边改"；② 驳回不产生新版本，版本号只在上线时生成；③ 自检阶段也可主动回退至初稿并填原因。</dd>
+    <dt>用户感知</dt><dd>驳回期间场景保持原线上状态（若曾上线）或对用户不可见（若从未上线），<strong>不能出现半成品内容被用户看到</strong>。</dd>
+  </dl>
+  <div class="note">
+    <p><b>文档缺口（建议补进 v1.3）：</b>原文只写"每步可回退至初稿并填写原因"，<strong>没写驳回后表单是空表单还是原值回填</strong>。建议明确：驳回后<strong>全量回填上一版全部字段</strong>，仅把驳回意见置顶展示并高亮被驳回的节点/轮次，避免运营重填导致内容漂移。验收补一条：驳回 → 重新打开 → 所有字段与驳回前完全一致。</p>
+  </div>
+
+  <h3><span class="n">5.2</span>审批超时</h3>
+  <p>文档中真实存在的是<strong>运行时超时</strong>与<strong>权益宽限</strong>，共四档：</p>
+  <div class="tw">
+    <table>
+      <thead><tr><th style="width:170px">环节</th><th style="width:110px">阈值</th><th>超时后的行为</th></tr></thead>
+      <tbody>
+        <tr><td>LLM 回复</td><td>&gt;5s</td><td>重试 1 次；仍失败返回兜底回复，<strong>该轮不计分</strong>、标记 degraded，不扣轮次</td></tr>
+        <tr><td>报告生成</td><td>30s</td><td><code>finish</code> 返回 <code>pending</code> 时按 2s 轮询，上限 30s，超时按 <code>50203</code> 上报，提示「稍后再看」</td></tr>
+        <tr><td>录音上传</td><td>15s</td><td>按网络断开处理，<strong>不扣额度</strong>，可重试</td></tr>
+        <tr><td>订阅校验</td><td>24h</td><td>进入 <code>grace</code>，展示「已暂按会员权益使用」；24h 内恢复则无感，超时降级免费并保留历史数据</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="warn">
+    <p><b>文档缺口（这是真实风险）：</b>内容审核链<strong>没有约定审核时限、没有超时提醒、没有超时升级</strong>。8 个场景 × 多轮内容全压在一两位外教身上，一旦审核人排期满，上线节奏会整体卡死，而系统不会报警。建议补：① 外教终审 SLA 48h；② 超 24h 未处理自动提醒审核人、超 48h 升级到管理员；③ CMS 列表显示「待审时长」，按超时排序；④ 风险应对里已写「备用 2–3 个审核人、按篇付费」，应同步落成系统里的可分配队列。</p>
+  </div>
+
+  <h3><span class="n">5.3</span>撤回（四种语义，别混用）</h3>
+  <div class="tw">
+    <table>
+      <thead><tr><th style="width:170px">撤回类型</th><th style="width:130px">谁能做</th><th>规则与边界</th></tr></thead>
+      <tbody>
+        <tr><td><strong>审核提交撤回</strong><br><span class="cmt">（内容链）</span></td><td>运营</td><td>自检 / 终审环节可回退至初稿，<strong>必须填写原因</strong>；已上线内容不能"撤回"，只能下架</td></tr>
+        <tr><td><strong>重新开始</strong><br><span class="cmt">（对话链）</span></td><td>用户</td><td>任意对话状态可触发，<strong>二次确认</strong>后清空本场记录从头开始；<strong>消耗新额度</strong>，确认文案必须明示这一点</td></tr>
+        <tr><td><strong>中途放弃</strong><br><span class="cmt">（对话链）</span></td><td>用户</td><td>会话置 <code>abandoned</code>；<strong>不返还额度</strong>；仅当"全部 AI 不可用导致中断"才自动返还该场额度</td></tr>
+        <tr><td><strong>退款 / 撤销权益</strong><br><span class="cmt">（订阅链）</span></td><td>Apple 回调</td><td>收到回调即时撤销权益切回免费版；<strong>已用场次不追扣</strong>；历史数据保留</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="cmt">额度口径补充：按用户时区自然日 00:00 重置（非滚动 24h），时区取账号 <code>timezone</code> 字段，改设备时间无效；失败场次不扣，重录不扣不增轮次，多设备并发以服务端原子扣减为准。</p>
+
+  <h3><span class="n">5.4</span>作废（下架 / 回滚 / 删除）</h3>
+  <div class="tw">
+    <table>
+      <thead><tr><th style="width:170px">作废形态</th><th style="width:130px">触发条件</th><th>处理规则</th></tr></thead>
+      <tbody>
+        <tr><td><strong>场景下架</strong></td><td>管理员手动 / TTS 缓存失效</td><td><code>online=false</code>，对用户不可见；每日巡检已上线场景 TTS URL，<strong>失效即自动下架并告警运营</strong></td></tr>
+        <tr><td><strong>版本回滚</strong></td><td>线上内容出错</td><td>恢复上一版本快照，<strong>不删除历史版本</strong>；仅管理员可操作，写审计日志（回滚前后版本 + 原因）</td></tr>
+        <tr><td><strong>录音删除</strong></td><td>评估完成 / 30 天到期 / 用户手删</td><td>评估完成即触发删除任务；主动保存的 30 天后自动清理；删除失败重试 3 次仍失败则告警人工介入</td></tr>
+        <tr><td><strong>数据清空 / 注销</strong></td><td>用户主动</td><td>支持单条删除与一键清空；注销<strong>以申请提交时间为起点 7 天内清除</strong>全部个人数据（不是审核通过时间）</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="note">
+    <p><b>一条容易被忽略的边界：</b>订阅期内注销账号必须<strong>先提示「管理订阅」</strong>——否则用户删了账号但 Apple 侧仍在自动续费，是典型的投诉与差评来源。文档 9.3 已写明，验收时必须实测这条提示。</p>
+  </div>
+</section>
+
+<!-- ============ 6 ============ -->
+<section id="s6">
+  <div class="sec-head"><span class="sec-no">06</span><h2>指标、风险与兼容说明</h2></div>
+
+  <h3><span class="n">6.1</span>看板指标口径</h3>
+  <div class="tw">
+    <table>
+      <caption>原文只给口径、<strong>目标值留空待内测后填</strong>——这是刻意的，别在评审时硬编目标值</caption>
+      <thead><tr><th style="width:190px">指标</th><th>定义</th><th style="width:200px">用来看什么</th></tr></thead>
+      <tbody>
+        <tr><td>练习完成率</td><td>完成 session / 开始 session</td><td>场景难度与对话流畅度是否劝退</td></tr>
+        <tr><td>平均提示次数</td><td><code>hint_count</code> / session</td><td>内容难度是否匹配 A2–B1 人群</td></tr>
+        <tr><td>重录率</td><td>重录轮次 / 总轮次</td><td>反馈是否可执行、用户是否愿意改</td></tr>
+        <tr><td>免费转付费率</td><td>付费用户 / 触达付费墙用户</td><td>付费墙时机与文案有效性</td></tr>
+        <tr><td>单活跃用户月成本</td><td>月 ASR+TTS+LLM+存储成本 / 月活跃用户</td><td>是否守住 ≤2 元红线</td></tr>
+        <tr><td>音频时序异常率</td><td>播放录音重叠次数 / 总轮次</td><td>iOS 音频互斥是否真的做对了</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3><span class="n">6.2</span>性能与验收门槛</h3>
+  <div class="tw">
+    <table>
+      <thead><tr><th style="width:200px">指标</th><th>通过条件</th></tr></thead>
+      <tbody>
+        <tr><td>录音启动到可说话</td><td>≤300ms</td></tr>
+        <tr><td>提交到显示转写</td><td>≤2s（P90）</td></tr>
+        <tr><td>AI 回复首字 / 首音</td><td>≤2–3s（P90）</td></tr>
+        <tr><td>页面首屏加载</td><td>≤2s，弱网 ≤4s</td></tr>
+        <tr><td>音频播放与录音互斥</td><td>100% 时序正确，无重叠</td></tr>
+        <tr><td>单场 5 分钟对话</td><td>无崩溃、无丢轮</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="cmt">验收流程：产品主验 → 测试执行并出报告 → 开发修复 → 产品回归，<strong>P0 全过才可进 TestFlight</strong>。范围外功能若被发现已实现，视为范围蔓延，需回产品评审确认后方可保留。</p>
+
+  <h3><span class="n">6.3</span>风险与应对</h3>
+  <div class="tw">
+    <table>
+      <thead><tr><th style="width:180px">风险</th><th>预防措施</th><th style="width:220px">发生后怎么应对</th></tr></thead>
+      <tbody>
+        <tr><td>商务英语不地道</td><td>初稿 + 自检 → 外教按篇终审；样板先行校准标准</td><td>外教资源不足：备用 2–3 个审核人，按篇付费，先审样板再批量</td></tr>
+        <tr><td>ASR 发音评分能力不足</td><td>定义为可理解度 + 单词级风险 + 综合分，不承诺音素级；供应商能力先验证</td><td>ASR 单价偏高：谈量价 / 换供应商，压到 0.05 元/分钟以下</td></tr>
+        <tr><td>免费额度成本失控</td><td>日限 2 场；会员 20 场软上限；预制 TTS；主线不调 LLM；成本告警</td><td>成本超红线：临时收紧免费额度或会员软上限，优先保毛利</td></tr>
+        <tr><td>iOS 录音 / 播放时序 bug</td><td>AI 说完才允许录音；TTS 与录音硬互斥；内测重点测音频时序</td><td>内测音频问题集中：W6 专项调优，W7 前修完 P0/P1</td></tr>
+        <tr><td>隐私审核被拒</td><td>权限描述真实；Privacy Manifest；文案与逻辑一致；录音默认删除</td><td>按拒审理由逐条修，保留「文案与实际逻辑一致」证据</td></tr>
+        <tr><td>脚本返工</td><td>2 个样板先外教试审；W4 终审提前；分支收敛</td><td>—</td></tr>
+        <tr><td>订阅合规</td><td>走 IAP；MVP 仅 Apple 登录；权益描述清晰，未兑现权益不写进当期</td><td>—</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3><span class="n">6.4</span>兼容性与隐私合规</h3>
+  <div class="grid g2">
+    <div class="card">
+      <span class="tagline">兼容性</span>
+      <h4>系统与设备</h4>
+      <p>iOS 16+，仅 iPhone；iPad 仅兼容运行，不专门适配。网络弱时降级提示，TTS 预缓存优先，<strong>不支持离线完整对话</strong>。蓝牙耳机 / 外放切换不崩溃，来电中断可恢复。</p>
+    </div>
+    <div class="card">
+      <span class="tagline">权限</span>
+      <h4>麦克风</h4>
+      <p>首次弹窗说明真实用途；用户拒绝后给引导跳设置，不反复骚扰；权限描述必须与实际逻辑一致（这是提审被拒的高频原因）。</p>
+    </div>
+    <div class="card">
+      <span class="tagline">数据</span>
+      <h4>留存与删除</h4>
+      <p>原始录音评估完成默认删除；主动保存仅留 30 天；转写 / 评分 / 错题 / 收藏 / 报告在账号存续期保存；注销 7 天内清除；本地回放文件退出页面即清。</p>
+    </div>
+    <div class="card">
+      <span class="tagline">导出</span>
+      <h4>个人数据导出</h4>
+      <p>设置页入口；JSON 全量结构 + CSV（错题本 / 表达本 / 练习记录三张表）+ manifest 说明字段；生成后 24h 内有效，仅可下载一次；不含其他用户数据与音频。</p>
+    </div>
+  </div>
+
+  <h3><span class="n">6.5</span>待确认项（会直接影响上线）</h3>
+  <div class="tw">
+    <table>
+      <thead><tr><th style="width:280px">问题</th><th>影响</th><th style="width:120px">负责人 / 截止</th></tr></thead>
+      <tbody>
+        <tr><td>ASR / LLM / TTS 供应商选型与报价</td><td>成本模型与降级方案</td><td>技术负责人 / W4</td></tr>
+        <tr><td>评分 golden set 由谁标注</td><td>评分回归标准</td><td>外教负责人 / W5</td></tr>
+        <tr><td>隐私政策与订阅条款法务确认</td><td>提审前置条件</td><td>产品 + 法务 / W6</td></tr>
+        <tr><td>高级评估模式 V2 路线图表述</td><td>App Store 审核（权益描述歧义）</td><td>产品 / W6</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<footer>
+  <p><b>摘取说明：</b>本文只覆盖项目目标、角色权限、状态流转、页面字段校验、四类异常场景、指标风险兼容六块；数据模型与接口清单（第六章）、埋点事件表（第七 / 十八章）、评分契约（第十四章）、错误码表、Given/When/Then 用例表（第十九章）未纳入。凡标注「文档缺口」处均为原文未定义、由本次摘取补充建议，<strong>不是原文内容</strong>，落地前需产品确认。</p>
+</footer>
+
+</div>
+
+<script>
+  document.querySelectorAll('nav.jump a').forEach(function(a){
+    a.addEventListener('click', function(e){
+      var id = a.getAttribute('href');
+      var el = document.querySelector(id);
+      if(!el) return;
+      e.preventDefault();
+      el.scrollIntoView({behavior:'smooth', block:'start'});
+      history.replaceState(null, '', id);
+    });
+  });
+</script>
+</body>
+</html>
